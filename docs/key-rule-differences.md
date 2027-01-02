@@ -194,32 +194,18 @@ A neutral piece, not present in standard chess.
 ### Repetition rule
 
 - A board state cannot occur 3 times during the game.
-- **Governing principle (2026-05-26 redesign):** the state captures everything
-  that determines the legal-move set at the current position, EXCEPT the
-  repetition rule's own state-history counts and the tiny endgame rule's
-  distance counts (game-level tracking, not properties of the position).
-- **State hash includes**: piece positions/types/colors; queen markers
-  (is_royal / is_transformed / current form); per-piece **manipulation
-  freeze** (`moved_by_queen`, Restriction 1); currently-invulnerable
-  pieces; the two FIRST-CLASS last-move flags (2026-07-20 redesign —
-  stored on pieces by `Board.move`, no longer derived from
-  coordinates): `moved_last_turn` (hashed only when it changes a legal
-  turn of the player to move, narrowed 2027-01-01, #664: their
-  base-form queen sees the piece and could otherwise manipulate it
-  [not a king or base-form queen; Restriction 2], a knight can
-  jump-capture it, OR an armed bishop can capture it; that knight or
-  bishop is theirs and not frozen, or one their queen can manipulate)
-  and
-  `reactive_armed` (bishops/queens-as-bishop only: BEGIN-time clear
-  diagonal LoS to the move's initial square — a mover landing on the
-  bishop's line does not disarm it); boulder state (position +
-  cooldown + no-return memory, the memory included only when it
-  actually restricts a legal boulder move); and whose turn it is.
-- **State hash does NOT include**: the literal `last_move` coordinates
-  (they exist only for the UI highlight — every rule consequence
-  lives in the first-class flags; same flags ⇒ same legal moves ⇒
-  same hash), the repetition rule's own counts, or the tiny endgame
-  distance counts.
+- **Governing principle (the user, 2027-01-01, #667): functional equivalence.**
+  Two states are the same when they have the same pieces on the same squares
+  (kind, color, royal, queen form), the same player to move, the same legal
+  turns, and every legal turn leads to equivalent states.
+- **Marks that end with this turn** (`moved_by_queen`, `invulnerable`,
+  `moved_last_turn`, `reactive_armed`) count only if they change a legal turn of
+  the player to move now.
+- **Marks that last** always count: the boulder's cooldown, and its no-return
+  square also during the cooldown or while that square is occupied. White's first
+  turn (no boulder move) is a state of its own.
+- **Not part of a state**: the literal `last_move` coordinates (UI highlight only),
+  the repetition rule's own counts, the tiny endgame distance counts.
 - If all legal turns produce a 3rd repetition, the player loses.
 
 ### Tiny Endgame Rule
@@ -316,7 +302,7 @@ These are mistakes I (Claude) have made repeatedly. Re-read this list before any
 - ❌ **Knights move in L-shape only (8 destinations).** No — radius-2 pattern, 16 destinations.
 - ❌ **Pawn promotion is always to a base-form queen.** No — promoting player can pick any queen form (base or transformed rook/bishop/knight, with the standard transformation capture-availability constraint).
 - ❌ **Invulnerability blocks reactive captures mid-move (interrupting the opponent's turn).** No — reactive captures fire on the bishop's NEXT turn. The opponent's turn is never interrupted; reactive captures are deferred to the bishop's own turn.
-- ❌ **The repetition state hash is "positional + invulnerability only".** Stale — that was the 2026-05-13 design. Since the 2026-05-26 redesign (PRs #77–#79) the hash is the full legal-move-determining state: it also includes the manipulation freeze flag (`moved_by_queen`) and the last-move flags `moved_last_turn` / `reactive_armed`. Do not re-revert to the positional-only framing. Since 2026-07-20 those two flags are FIRST-CLASS piece attributes set by `Board.move` (begin-time arming, target pinned via the any-armed-bishop consult condition) — not derived from `last_move` coordinates; do not re-derive them post-move (that reintroduces the self-blocking-trail gap).
+- ❌ **The repetition state is "positional only", or holds every flag.** Neither. Since 2027-01-01 (#664, #666, #667) two states are the same when they are functionally equivalent: same pieces (with queen form), same player, same legal turns, equivalent consequences. Freeze, invulnerability, just moved and armed count only where they change a legal turn; the boulder's cooldown and no-return square always count. Earlier versions (positional only, 2026-05-13; all flags, 2026-05-26) are superseded.
 - ❌ **The "manipulated piece moved on preceding turn" restriction applies even after intervening actions.** No — only SPATIAL moves on the immediately preceding turn count. A transformation in between clears the restriction.
 - ❌ **A king taking the boulder (or a friendly piece) is not a capture for the Tiny Endgame.** It is: it is exempt from the distance limit and resets the distance counts, like every capture (2026-11-27).
 - ❌ **A king next to the starting boulder can capture it.** No — while the boulder is still on the central intersection nothing can capture or interact with it, the king included; it only blocks diagonals. The king can take it only once it has moved onto a square (user-confirmed rule, #464).

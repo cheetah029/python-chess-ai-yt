@@ -93,6 +93,13 @@ PATHS = {
 # #664 re-recorded forms, nodes and edges (trace unchanged): "just
 # moved" counts in the repetition state only when it changes a legal
 # turn (780 statements).
+# #666 re-recorded all four (782 statements): an armed bishop counts only
+# if it can capture, and White's first turn is a state of its own. The
+# trace changes only in the name of that first state (`first` for `yes`):
+# in the repetition counts, and in the feature columns that count this
+# name. Moves, endings and goals are the same.
+# #667 re-recorded forms, nodes and edges (trace unchanged): two states
+# are the same when they are functionally equivalent (803 statements).
 # #579 re-recorded nim, corridor and tictactoe: their descriptions gained
 # the missing goal values (every role has one at every end), so forms,
 # nodes, edges and rules change by design. The old descriptions
@@ -103,8 +110,8 @@ PATHS = {
 # is now stated), and tic-tac-toe's differ only in the goals of its two
 # full-board draws, 0/0 before and 50/50 now: the fix itself.
 BEFORE = {
-    'royal': {'forms': 'ac5955f64036b038', 'nodes': '31db82ae663ae52e',
-              'edges': '39c442e3e7580ecf', 'trace': '7922ee8390607e96',
+    'royal': {'forms': '099ac2863fb82afe', 'nodes': 'e84b02fca6d89591',
+              'edges': 'b09a2dcd9e539a4d', 'trace': 'affadda22bb612fc',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',

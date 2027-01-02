@@ -36,7 +36,7 @@ import pygame
 pygame.init()
 
 from board import Board
-from piece import Bishop, King, Knight, Pawn, Queen, Rook
+from piece import Bishop, Boulder, King, Knight, Pawn, Queen, Rook
 
 
 def _bare_board():
@@ -143,12 +143,18 @@ def test_a_transformed_queen_does_not_consult_it():
         'irrelevant and must not be hashed')
 
 
-def test_the_boulder_memory_is_only_hashed_when_it_restricts():
-    """Same principle for the boulder's no-return square: it is part of
-    the state only when it actually removes a legal move."""
-    import inspect
+def test_the_boulder_memory_is_hashed_while_it_waits():
+    """The square the boulder may not return to still counts when its
+    waiting time is over, so it is part of the state all the time (#667)."""
+    def state(last):
+        board = _bare_board()
+        boulder = _place(board, 4, 4, Boulder())
+        boulder.on_intersection = False
+        boulder.cooldown, boulder.last_square = 2, last
+        _place(board, 7, 0, King('white'))
+        _place(board, 0, 7, King('black'))
+        return board.get_state_hash('white')
 
-    source = inspect.getsource(Board.get_state_hash)
-    assert '_effective_boulder_last_square' in source, (
-        'the boulder memory is hashed unconditionally, which makes the '
-        'state finer than the legal-move set')
+    assert state((3, 3)) != state((3, 4))
+    assert state((3, 3)) != state(None)
+    assert state((-1, -1)) == state(None), 'it came from the intersection'

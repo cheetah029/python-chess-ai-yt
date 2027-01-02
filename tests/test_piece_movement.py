@@ -3646,10 +3646,9 @@ class TestRepetitionRule(unittest.TestCase):
     # square is not in the destination set. In all those non-restricting
     # cases, different last_squares should hash IDENTICALLY.
 
-    def test_boulder_last_square_pawn_at_last_square_no_distinguishment(self):
-        """Two states differing only in boulder.last_square, where BOTH
-        last_squares are occupied by pawns (boulder can capture-return),
-        produce the same legal-move set and MUST hash identically."""
+    def test_boulder_last_square_pawn_at_last_square_is_distinguished(self):
+        """Two states that differ only in the square the boulder left. Now the boulder may take either pawn, but when a pawn leaves, the square it may not return to decides its moves.
+        So they are different states (#667; until 2027-01-01 they were one)."""
         # Use rotational-pair last_squares so the other state has the
         # same pawn distribution.
         board1 = empty_board()
@@ -3673,8 +3672,7 @@ class TestRepetitionRule(unittest.TestCase):
         b2.last_square = (3, 3)  # d5 — pawn there (row=rank-1's complement: d5=(3,3))
         board2.boulder = b2
         hash2 = board2.get_state_hash('white')
-        # Both boulders can capture-return to either pawn; same legal moves.
-        self.assertEqual(hash1, hash2)
+        self.assertNotEqual(hash1, hash2)
 
     def test_boulder_last_square_empty_adjacent_distinguished(self):
         """Two states differing only in boulder.last_square, where the two
@@ -3723,11 +3721,9 @@ class TestRepetitionRule(unittest.TestCase):
         hash2 = board2.get_state_hash('white')
         self.assertEqual(hash1, hash2)
 
-    def test_boulder_last_square_on_cooldown_no_distinguishment(self):
-        """When the boulder is on cooldown, it cannot move at all this
-        turn; last_square is irrelevant. Two states with different
-        last_squares but the same positive cooldown should hash identically
-        (assuming all other state matches)."""
+    def test_boulder_last_square_on_cooldown_is_distinguished(self):
+        """Two states that differ only in the square the boulder left. Now the boulder cannot move, but when its waiting time is over the square it may not return to decides its moves.
+        So they are different states (#667; until 2027-01-01 they were one)."""
         board1 = empty_board()
         b = Boulder()
         place(board1, "d4", b)
@@ -3745,12 +3741,11 @@ class TestRepetitionRule(unittest.TestCase):
         b2.last_square = (3, 3)  # d5 empty (different from board1)
         board2.boulder = b2
         hash2 = board2.get_state_hash('white')
-        self.assertEqual(hash1, hash2)
+        self.assertNotEqual(hash1, hash2)
 
-    def test_boulder_last_square_non_pawn_no_distinguishment(self):
-        """Two states differing only in boulder.last_square, where each
-        last_square holds a non-pawn piece (boulder can't capture non-pawns,
-        so can't move there regardless of no-return), hash identically."""
+    def test_boulder_last_square_non_pawn_is_distinguished(self):
+        """Two states that differ only in the square the boulder left. Now it cannot enter either square, but when a rook leaves, the square it may not return to decides its moves.
+        So they are different states (#667; until 2027-01-01 they were one)."""
         # Place a non-pawn (rook) at each last_square. The OTHER configuration
         # must match for this to isolate the last_square question — so we
         # use the same non-pawn pair in both boards, just vary last_square.
@@ -3775,7 +3770,7 @@ class TestRepetitionRule(unittest.TestCase):
         b2.last_square = (4, 4)  # e4 — rook there
         board2.boulder = b2
         hash2 = board2.get_state_hash('white')
-        self.assertEqual(hash1, hash2)
+        self.assertNotEqual(hash1, hash2)
 
     # ---- State history tracking ----
 

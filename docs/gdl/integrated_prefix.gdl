@@ -746,19 +746,26 @@
 (<= (royal_in ?s ?f ?r no) (not (holds ?s (queen_royal ?f ?r))))
 
 ; ---- frozen_in ----
-(<= (frozen_in ?s ?f ?r yes) (holds ?s (manipulation_freeze ?f ?r)))
-(<= (frozen_in ?s ?f ?r no) (not (holds ?s (manipulation_freeze ?f ?r))))
+(<= (frozen_in ?s ?f ?r yes) (freeze_counts_in ?s ?f ?r))
+(<= (frozen_in ?s ?f ?r no) (not (freeze_counts_in ?s ?f ?r)))
+
+; ---- freeze_counts_in ----
+(<= (freeze_counts_in ?s ?f ?r) (holds ?s (manipulation_freeze ?f ?r)) (has_turn_in ?s ?f ?r))
 
 ; ---- invulnerable_in ----
-(<= (invulnerable_in ?s ?f ?r yes) (holds ?s (invulnerable ?f ?r)))
-(<= (invulnerable_in ?s ?f ?r no) (not (holds ?s (invulnerable ?f ?r))))
+(<= (invulnerable_in ?s ?f ?r yes) (invulnerability_counts_in ?s ?f ?r))
+(<= (invulnerable_in ?s ?f ?r no) (not (invulnerability_counts_in ?s ?f ?r)))
+
+; ---- invulnerability_counts_in ----
+(<= (invulnerability_counts_in ?s ?f ?r) (holds ?s (invulnerable ?f ?r)) (taken_by_a_move_in ?s ?f ?r))
+(<= (invulnerability_counts_in ?s ?f ?r) (holds ?s (invulnerable ?f ?r)) (holds ?s (spatial_move_last_turn ?f ?r)) (manipulable_in ?s ?f ?r) (taken_for_moving_in ?s ?f ?r))
 
 ; ---- armed_in ----
 (<= (armed_in ?s ?f ?r yes) (is_armed_in ?s ?f ?r))
 (<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
 
 ; ---- is_armed_in ----
-(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
+(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)) (not (holds ?s (invulnerable ?tf ?tr))) (may_act_in ?s ?f ?r))
 
 ; ---- moved_in ----
 (<= (moved_in ?s ?f ?r yes) (holds ?s (spatial_move_last_turn ?f ?r)) (moved_consulted_in ?s ?f ?r))
@@ -769,26 +776,56 @@
 
 ; ---- moved_consulted_in ----
 (<= (moved_consulted_in ?s ?f ?r) (manipulable_in ?s ?f ?r))
-(<= (moved_consulted_in ?s ?f ?r) (holds ?s (reactive_armed ?bf ?br ?f ?r)) (not (holds ?s (invulnerable ?f ?r))) (may_act_in ?s ?bf ?br))
-(<= (moved_consulted_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (not (holds ?s (invulnerable ?f ?r))) (king_step ?f ?r ?nf ?nr) (knight_in ?s ?nf ?nr ?e) (may_act_in ?s ?nf ?nr) (knight_step ?nf ?nr ?tf ?tr) (knight_jumped_square ?nf ?nr ?tf ?tr ?f ?r) (not (occupied_in ?s ?tf ?tr)))
+(<= (moved_consulted_in ?s ?f ?r) (taken_for_moving_in ?s ?f ?r) (not (holds ?s (invulnerable ?f ?r))))
 
-; ---- knight_in ----
-(<= (knight_in ?s ?f ?r ?c) (holds ?s (cell ?f ?r ?c knight)))
-(<= (knight_in ?s ?f ?r ?c) (holds ?s (cell ?f ?r ?c queen)) (holds ?s (queen_form ?f ?r knight)))
+; ---- taken_for_moving_in ----
+(<= (taken_for_moving_in ?s ?f ?r) (holds ?s (reactive_armed ?bf ?br ?f ?r)) (may_act_in ?s ?bf ?br))
+(<= (taken_for_moving_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (king_step ?f ?r ?nf ?nr) (moves_as_in ?s ?nf ?nr ?e knight) (may_act_in ?s ?nf ?nr) (knight_step ?nf ?nr ?tf ?tr) (knight_jumped_square ?nf ?nr ?tf ?tr ?f ?r) (not (occupied_in ?s ?tf ?tr)))
+
+; ---- moves_as_in ----
+(<= (moves_as_in ?s ?f ?r ?c ?p) (holds ?s (cell ?f ?r ?c ?p)) (distinct ?p queen))
+(<= (moves_as_in ?s ?f ?r ?c ?form) (holds ?s (cell ?f ?r ?c queen)) (holds ?s (queen_form ?f ?r ?form)))
+
+; ---- may_land_in ----
+(<= (may_land_in ?s ?c ?tf ?tr) (opponent ?c ?e) (id_file ?tf) (id_rank ?tr) (not (occupied_in ?s ?tf ?tr)))
+(<= (may_land_in ?s ?c ?tf ?tr) (may_take_in ?s ?c ?tf ?tr))
+
+; ---- may_take_in ----
+(<= (may_take_in ?s ?c ?tf ?tr) (holds ?s (cell ?tf ?tr ?e ?p)) (opponent ?c ?e) (not (holds ?s (invulnerable ?tf ?tr))))
+
+; ---- has_turn_in ----
+(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c bishop))
+(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c pawn) (pawn_forward ?c ?r ?tr) (may_land_in ?s ?c ?f ?tr))
+(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c pawn) (file_adj ?f ?tf) (not (occupied_in ?s ?tf ?r)))
+(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c pawn) (pawn_forward ?c ?r ?tr) (file_adj ?f ?tf) (may_take_in ?s ?c ?tf ?tr) (not (crossing_blocked_in ?s ?f ?r ?tf ?tr)))
+(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c rook) (rook_step ?f ?r ?tf ?tr ?dir) (may_land_in ?s ?c ?tf ?tr))
+(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c knight) (knight_step ?f ?r ?tf ?tr) (may_land_in ?s ?c ?tf ?tr))
+
+; ---- taken_by_a_move_in ----
+(<= (taken_by_a_move_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (reaches_in ?s ?af ?ar ?e ?f ?r) (may_act_in ?s ?af ?ar))
+
+; ---- reaches_in ----
+(<= (reaches_in ?s ?af ?ar ?e ?f ?r) (moves_as_in ?s ?af ?ar ?e king) (king_step ?af ?ar ?f ?r) (not (crossing_blocked_in ?s ?af ?ar ?f ?r)))
+(<= (reaches_in ?s ?af ?ar ?e ?f ?r) (moves_as_in ?s ?af ?ar ?e base) (king_step ?af ?ar ?f ?r) (not (crossing_blocked_in ?s ?af ?ar ?f ?r)))
+(<= (reaches_in ?s ?f ?ar ?e ?f ?r) (moves_as_in ?s ?f ?ar ?e pawn) (pawn_forward ?e ?ar ?r))
+(<= (reaches_in ?s ?af ?ar ?e ?f ?r) (moves_as_in ?s ?af ?ar ?e pawn) (pawn_forward ?e ?ar ?r) (file_adj ?af ?f) (not (crossing_blocked_in ?s ?af ?ar ?f ?r)))
+(<= (reaches_in ?s ?af ?ar ?e ?f ?r) (moves_as_in ?s ?af ?ar ?e knight) (knight_step ?af ?ar ?f ?r))
+(<= (reaches_in ?s ?af ?ar ?e ?f ?r) (moves_as_in ?s ?af ?ar ?e rook) (rook_step ?af ?ar ?f ?r ?dir))
+(<= (reaches_in ?s ?af ?ar ?e ?f ?r) (moves_as_in ?s ?af ?ar ?e rook) (rook_step ?af ?ar ?mf ?mr ?dir1) (not (occupied_in ?s ?mf ?mr)) (perpendicular ?dir1 ?dir2) (orth_ray_in ?s ?mf ?mr ?f ?r ?dir2))
 
 ; ---- may_act_in ----
 (<= (may_act_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (holds ?s (control ?c)) (not (holds ?s (manipulation_freeze ?f ?r))))
 (<= (may_act_in ?s ?f ?r) (manipulable_in ?s ?f ?r))
 
 ; ---- manipulable_in ----
-(<= (manipulable_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (distinct ?p king) (not (holds ?s (queen_form ?f ?r base))) (opponent ?c ?e) (holds ?s (control ?e)) (holds ?s (cell ?qf ?qr ?e queen)) (holds ?s (queen_form ?qf ?qr base)) (sees_in ?s ?qf ?qr ?f ?r))
+(<= (manipulable_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (holds ?s (control ?e)) (holds ?s (cell ?qf ?qr ?e queen)) (holds ?s (queen_form ?qf ?qr base)) (sees_in ?s ?qf ?qr ?f ?r) (has_turn_in ?s ?f ?r))
 
 ; ---- memory_in ----
-(<= (memory_in ?s ?f ?r (sq ?lf ?lr)) (holds ?s (boulder_last ?lf ?lr)) (holds ?s (boulder_cooldown 0)) (king_step ?f ?r ?lf ?lr) (not (occupied_in ?s ?lf ?lr)))
-(<= (memory_in ?s ?f ?r none) (not (memory_counts_in ?s ?f ?r)))
+(<= (memory_in ?s (sq ?lf ?lr)) (holds ?s (boulder_last ?lf ?lr)))
+(<= (memory_in ?s none) (not (remembers_in ?s)))
 
-; ---- memory_counts_in ----
-(<= (memory_counts_in ?s ?f ?r) (holds ?s (boulder_last ?lf ?lr)) (holds ?s (boulder_cooldown 0)) (king_step ?f ?r ?lf ?lr) (not (occupied_in ?s ?lf ?lr)))
+; ---- remembers_in ----
+(<= (remembers_in ?s) (holds ?s (boulder_last ?lf ?lr)))
 
 ; ---- id_file ----
 (id_file a)
@@ -813,14 +850,18 @@
 ; ---- square_in ----
 (<= (square_in ?s ?f ?r empty) (id_file ?f) (id_rank ?r) (not (occupied_in ?s ?f ?r)))
 (<= (square_in ?s ?f ?r (pc ?c ?p ?form ?royal ?frozen ?inv ?armed ?moved)) (holds ?s (cell ?f ?r ?c ?p)) (distinct ?p boulder) (form_in ?s ?f ?r ?form) (royal_in ?s ?f ?r ?royal) (frozen_in ?s ?f ?r ?frozen) (invulnerable_in ?s ?f ?r ?inv) (armed_in ?s ?f ?r ?armed) (moved_in ?s ?f ?r ?moved))
-(<= (square_in ?s ?f ?r (bd ?cd ?mem)) (holds ?s (cell ?f ?r none boulder)) (holds ?s (boulder_cooldown ?cd)) (memory_in ?s ?f ?r ?mem))
+(<= (square_in ?s ?f ?r (bd ?cd ?mem)) (holds ?s (cell ?f ?r none boulder)) (holds ?s (boulder_cooldown ?cd)) (memory_in ?s ?mem))
 
 ; ---- rank_in ----
 (<= (rank_in ?s ?r (row ?a ?b ?c ?d ?e ?f ?g ?h)) (square_in ?s a ?r ?a) (square_in ?s b ?r ?b) (square_in ?s c ?r ?c) (square_in ?s d ?r ?d) (square_in ?s e ?r ?e) (square_in ?s f ?r ?f) (square_in ?s g ?r ?g) (square_in ?s h ?r ?h))
 
 ; ---- intersection_in ----
-(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)))
+(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)) (not (first_turn_in ?s)))
+(<= (intersection_in ?s first) (holds ?s (boulder_at intersection)) (first_turn_in ?s))
 (<= (intersection_in ?s no) (not (holds ?s (boulder_at intersection))))
+
+; ---- first_turn_in ----
+(<= (first_turn_in ?s) (holds ?s (turn_number 1)) (holds ?s (control white)))
 
 ; ---- state_id ----
 (<= (state_id ?s (id ?r1 ?r2 ?r3 ?r4 ?r5 ?r6 ?r7 ?r8 ?mover ?centre)) (rank_in ?s 1 ?r1) (rank_in ?s 2 ?r2) (rank_in ?s 3 ?r3) (rank_in ?s 4 ?r4) (rank_in ?s 5 ?r5) (rank_in ?s 6 ?r6) (rank_in ?s 7 ?r7) (rank_in ?s 8 ?r8) (holds ?s (control ?mover)) (intersection_in ?s ?centre))
