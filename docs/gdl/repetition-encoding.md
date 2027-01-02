@@ -37,8 +37,8 @@ tracked in #530).
   - `state_id(S, ID)` folds a state `S` (`now`, or `after_turn(ROLE, MOVE)`)
     into one term: every square's piece with its colour, type, queen
     form, royal marker, freeze, invulnerability, reactive arming and the
-    moved-last-turn flag where it changes a legal turn (#664); the boulder's square,
-    cooldown and no-return memory where it restricts a move; whether the
+    moved-last-turn flag, the last four only where they change a legal turn
+    (#664, #666, #667); the boulder's square, cooldown and no-return memory; whether the
     boulder is on the intersection; side to move;
   - `state_repetition_count(ID, N)` counts the states before the current
     one, emptied after an irreversible turn (capture, pawn to another

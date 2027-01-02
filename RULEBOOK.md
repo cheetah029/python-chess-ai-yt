@@ -147,26 +147,28 @@ A **double manipulation** can produce a reactive capture: on turn N, player A ma
 
 A player may not make a turn that would cause a board state to appear **for the third time** during the game. If every legal turn would do so, that player loses.
 
-A **board state** captures all information that determines the legal-move set at the current position, EXCEPT for the state-history counts of the repetition rule itself and the distance counts of the tiny endgame rule (both are game-level tracking, not properties of the current position).
+**Two board states are the same when they are functionally equivalent:** they have
 
-The state includes:
+1. the same pieces on the same squares (kind, color, royal or promoted, and the form of a queen),
+2. the same player to move,
+3. the same legal turns, and
+4. equivalent consequences: every legal turn leads to equivalent states.
 
-- Piece positions, types, and colors.
-- **Per-piece status flags** that affect this turn's legal moves:
-  - **Royal flag** and **transformed flag** (queen markers — form and identity).
-  - **Manipulation freeze** — a piece frozen by Restriction 1 may not make a spatial move on its next turn.
-  - **Invulnerability** — an invulnerable piece cannot be captured this turn.
-  - **Moved-last-turn** — true for a piece IF it moved on the immediately preceding turn AND this changes what the player to move may do. That is so when:
-    - their base-form queen has line-of-sight to the piece and could otherwise manipulate it (an enemy piece other than a king or a base-form queen; Restriction 2 forbids it now), OR
-    - a knight can jump-capture it (an empty landing square, and the piece is not invulnerable), OR
-    - a reactive-armed bishop can capture it (the piece is not invulnerable).
+So a mark that ends with this turn counts only if it changes a legal turn now, and a mark that lasts longer always counts:
 
-    The capturing knight or bishop (or a queen in that form) must be one the player to move can use: their own and not frozen, or one their queen can manipulate. In every other case it makes no difference that the piece just moved, and the state is the same as if it had not.
-  - **Reactive-armed** (bishops and queens-as-bishop only) — true for a bishop IF it is enemy of the piece that moved on the immediately preceding turn AND had unblocked diagonal line-of-sight to that move's INITIAL square **at the moment the move began** (matching the reactive-capture rule's "begins its move on a square within the bishop's diagonal line-of-sight" — a mover that lands on the bishop's line does not disarm it).
-- **Boulder state:** position, cooldown, and no-return memory. The no-return memory is part of the state ONLY when it would restrict the boulder's legal moves — i.e., the boulder is not on cooldown, the memory square is adjacent to the boulder, and that square is empty.
-- **Whose turn it is.**
+| Mark | Counts |
+|---|---|
+| **Manipulation freeze** (Restriction 1) | only if the frozen piece would otherwise have a move |
+| **Invulnerability** | only if it takes a capture away from the player to move |
+| **Just moved** | only if the player to move could otherwise manipulate the piece (Restriction 2), or can capture it by a knight's leap or with an armed bishop |
+| **Armed bishop** (an enemy piece began its last move on the bishop's unblocked diagonal line-of-sight) | only if the bishop can capture that piece in this turn |
+| **Boulder cooldown** | always: it lasts over several turns |
+| **The boulder's no-return square** | always, while it is remembered: it still holds when the cooldown is over |
+| **White's first turn** | always: White may not move the boulder then. If the starting position comes back later, it is another state |
 
-Two positions with identical fields above produce identical legal-move sets and are considered the same state, regardless of the move history that led to them.
+In this table, a knight, a bishop (or a queen in that form), or any other capturing piece must be one the player to move can use: their own and not frozen, or one their queen can manipulate.
+
+The repetition rule's own counts and the tiny endgame's distance counts are not part of a board state.
 
 ---
 

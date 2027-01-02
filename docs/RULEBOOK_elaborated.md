@@ -487,44 +487,23 @@ The previous version required the jumped piece to be friendly/boulder and the la
 
 A player may not make a turn that causes a board state to appear **for the third time** during the game.
 
-**Governing principle:** a board state captures all information that determines the set of legal moves at this position, EXCEPT for the restrictions enforced by the repetition rule itself (the state-history counts) and the tiny endgame rule (the distance-count history). Those two rules track game-state history that accumulates over time; they are not properties of the current position. Everything else that affects which moves are legal right now is part of the state.
+**Governing principle (2027-01-01): functional equivalence.** Two board states are the same when they have the same pieces on the same squares (kind, color, royal or promoted, queen form), the same player to move, the same legal turns, and every legal turn leads to equivalent states. Identical legal turns alone are not enough, because a restriction can last, or can change what a turn leads to.
 
-Concretely, a board state includes:
+* **Marks that end with this turn** count only if they change a legal turn now, since nothing later can depend on them:
+  * the **manipulation freeze**: only if the frozen piece would otherwise have a move;
+  * **invulnerability**: only if it takes a capture away from the player to move;
+  * **just moved**: only if their queen could otherwise manipulate the piece (an enemy piece other than a king or a base-form queen, with somewhere to go), or a knight's leap or an armed bishop can capture it;
+  * **armed** (bishops and queens as bishop; the enemy piece began its last move on the bishop's unblocked diagonal): only if that bishop can capture the piece in this turn.
 
-* piece positions, types, colors
+  The capturing piece must be one the player to move can use: their own and not frozen, or one their queen can manipulate. At most one of a freeze and an invulnerability can stand at a time, because both come from the one last turn, so judging each mark by itself is exact.
+* **Marks that last** always count: the boulder's **cooldown**, and the **square it may not return to**. That square also counts while the boulder waits, or while a piece stands there, because it decides a later turn.
+* **White's first turn** is a state of its own: White may not move the boulder then, and may when the same pieces stand there again.
 
-* per-piece status flags that gate this turn's legal moves:
-  * **royal flag** (`is_royal`) and **transformed flag** (`is_transformed`) — together, the "queen markers" (form + identity)
-  * **manipulation freeze** (`moved_by_queen`, Restriction 1) — a frozen piece cannot make a spatial move on its next turn
-  * **invulnerability** — a piece marked invulnerable cannot be captured this turn; this filters opposing captures and so materially changes the legal-move set
-  * **moved-last-turn flag** (derived) — True iff this piece moved on the immediately preceding turn AND that changes a legal turn of the player to move: their base-form queen sees it and could otherwise manipulate it (an enemy piece other than a king or a base-form queen; Restriction 2 blocks it now), OR a knight can jump-capture it (an empty landing square, the piece not invulnerable), OR a reactive-armed bishop can capture it (the piece not invulnerable). The capturing knight or bishop is the player's own and not frozen, or one their queen can manipulate (the double manipulation). False otherwise, since the legal-move set is then identical to that of a non-moved piece. *(Narrowed 2027-01-01, #664. Before, a queen seeing ANY piece that had moved, ANY enemy knight next to it, and ANY armed bishop were enough, which told apart positions with the same legal turns and let repetitions add up too slowly. One case is still counted although it changes nothing: a piece the queen could manipulate that has nowhere to go.)*
-  * **reactive-armed flag** (derived, bishops/queen-as-bishop only) — True iff this bishop is enemy of the piece that moved on the immediately preceding turn AND has unblocked diagonal LoS to that move's INITIAL square. Bishop reactive capture is "armed" at this bishop. False for non-bishops, and for bishops not satisfying both conditions.
+Not part of a board state: the literal squares of the last move, the repetition rule's own counts, and the distance counts of the tiny endgame rule. The last two change which turns are legal, but they count earlier states. If they were part of a state, no state could ever appear a third time.
 
-* boulder state: its position, **cooldown**, and **conditionally-included no-return memory**.
+One thing is not worked out: a bishop is taken to have a move without asking whether every free square is unsafe, which is next to impossible. (Implementation note: `get_state_hash` also holds `forbidden_square` and `forbidden_zone`, which belong to alternate manipulation modes and are always `None` under the active rule.)
 
-  The no-return memory (the last square the boulder occupied) is hashed only when it actually restricts the boulder's legal moves at this position. That requires ALL THREE of:
-  - the boulder is not on cooldown (else it cannot move at all this turn, and last_square is irrelevant);
-  - last_square is adjacent (chebyshev-1) to the boulder's current position (else last_square is not in the boulder's destination set regardless);
-  - last_square is empty (else the no-return restriction is moot for one of two reasons below).
-
-  Why "empty" specifically:
-  - **A pawn at last_square** allows the boulder to capture-return to that square (the no-return rule applies only to non-capturing moves, and the rulebook explicitly carves out the pawn-capture exception). So the no-return restriction does not apply; the boulder may move there.
-  - **A non-pawn at last_square** blocks the boulder for another reason: the boulder may capture pawns only, so it cannot move onto a non-pawn at all. The no-return restriction adds no further constraint.
-  - **An empty last_square** is the only case where no-return actually subtracts a destination from the boulder's legal moves.
-
-  In all other cases (cooldown blocking all moves; non-adjacent last_square; pawn or non-pawn at last_square), two states differing only in the no-return memory produce the same set of boulder legal moves and the same overall legal-move set, so they hash IDENTICALLY. Including the literal last_square in those cases would spuriously distinguish positions that are actually the same.
-
-* whose turn it is
-
-What is NOT part of the board state for repetition purposes:
-
-* **The literal coordinates of `last_move.final` or `last_move.initial`.** The relevance of last_move to legal moves is captured entirely by the derived per-piece "moved-last-turn" and per-bishop "reactive-armed" flags above. Two positions identical in all per-piece statuses but with different last_move squares hash to the SAME state when no rule actually consults the change. (Example: two states with the same bishop positions and the same set of armed bishops, but different `last_move.initial` squares that happen to lie on the same bishops' diagonal LoS — same legal moves, same hash.)
-* The state-history counts of the repetition rule itself.
-* The distance counts of the tiny endgame rule.
-
-The last two are game-level rule-tracking accumulating across turns, not properties of the current position.
-
-(Implementation note: the code's `get_state_hash` also includes two per-piece flags — `forbidden_square` and `forbidden_zone` — that belong to ALTERNATE manipulation-mode variants (not part of the active rule, which uses `moved_by_queen` freeze). They're hashed for variant correctness but are always `None` under the active rule and so have no effect here.)
+**History.** Positional only (2026-05-13); every flag that determines the legal moves (2026-05-26); "just moved" and "armed" only where they matter, and White's first turn (2027-01-01, #664, #666); functional equivalence (2027-01-01, #667). Until #667 the freeze and the invulnerability always counted, and the no-return square was left out while the boulder waited or that square was occupied.
 
 If every legal turn would result in a player creating a third repetition, the player loses.
 
