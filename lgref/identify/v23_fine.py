@@ -119,17 +119,19 @@ def finer(nodes,groups,steps=STEPS):
         while todo:
             f=todo.pop(); fam={f}|{h for h in sets if h!=f and len(sets[h])>=1 and len({key(a) for a in []})==0 and h in marks and sets[h]&sets[f]}
             todo=[h for h in todo if h not in fam]; take({n.node_id for h in fam for n in marks[h]})
-    if 'T' in steps and names:
-        pas=set().union(*(p for p,_i,_m in names.values())); home=next((g for g in G if g&pas),None)
+    if 'T' in steps and turn:
+        pas=set().union(*(p for p,_i,_m in names.values())) if names else {n.node_id for n in nodes if v.fluent(n) in turn}
+        home=max(G,key=lambda g:len(g&pas)) if pas else None
+        if home is not None and sum(len(g&pas)==len(home&pas) for g in G)>1 and not names: home=None
         nothing=[n for n in nodes if n.head_kind=='legal' and isinstance(v._head(n)[2],str) and not _var(v._head(n)[2]) and v._head(n)[2] not in E]
-        waits={(v._head(n)[2],()) for n in nothing if n.node_id in set().union(*(i for _p,i,_m in names.values()))}
+        waits={(v._head(n)[2],()) for n in nothing if (n.node_id in set().union(*(i for _p,i,_m in names.values())) if names else any(c[5:] in turn for t in body(n) for c,_no in lit(t)))}
         if home is not None and waits:
             go={n.node_id for n in nothing if (v._head(n)[2],()) in waits}
             go|={n.node_id for n in nodes if v.fluent(n) and v.only_keeps(n.raw) and asked_moves(n) and {key(a) for a in asked_moves(n)}<=waits and len(next(g for g in G if n.node_id in g))==1}
             for g in G:
                 if g is not home: g-=go
             home|=go
-    if 'T' in steps and not names:                                       # no turn: the stages of the game, with who has nothing to do in them
+    if 'T' in steps and not names and not turn:                                       # no turn: the stages of the game, with who has nothing to do in them
         rules_of=collections.defaultdict(list)
         for n in nodes:
             if v.fluent(n): rules_of[v.fluent(n)].append(n)
@@ -414,6 +416,75 @@ def _read_in(nodes,forms,groups):
     return [frozenset(g) for g in now]
 
 
+def covers(a,b):
+    """Whether the rule `b` says nothing that `a` does not: with some values for a's variables, a's head is b's head and every condition of a is one of
+    b's. Then `b` only repeats `a`, for fewer cases."""
+    conditions=list(a[2:]) if a[0]=='<=' else []; there=list(b[2:]) if b[0]=='<=' else []
+    def match(x,y,m):
+        if _var(x):
+            if x in m: return m if m[x]==y else None
+            return {**m,x:y}
+        if isinstance(x,str) or isinstance(y,str): return m if x==y else None
+        if len(x)!=len(y): return None
+        for p,q in zip(x,y):
+            m=match(p,q,m)
+            if m is None: return None
+        return m
+    def rest(k,m):
+        if k==len(conditions): return True
+        return any((n:=match(conditions[k],t,m)) is not None and rest(k+1,n) for t in there)
+    conditions.sort(key=lambda t:-len(str(t)))
+    m=match(a[1] if a[0]=='<=' else a,b[1] if b[0]=='<=' else b,{})
+    return m is not None and rest(0,m)
+
+
+def plain_logic(forms):
+    """(`forms` without what is said twice, {position of a statement left out: position of the one it repeats, or None}), by logic alone (the user,
+    2027-01-01: a redundant condition never makes a group). Left out: a condition written twice, one that always holds, a rule that can never
+    apply, a rule that another one covers, and one of two rules that are alike but for a condition and its opposite (the other loses it)."""
+    forms,gone=list(forms),{}; facts={f for f in forms if f[0]!='<='}; deny=lambda t: t[1] if isinstance(t,tuple) and t[0]=='not' else ('not',t)
+    def alive(): return [i for i in range(len(forms)) if i not in gone]
+    while True:
+        before=(list(forms),dict(gone)); defs=collections.defaultdict(list)
+        for i in alive(): h=forms[i][1] if forms[i][0]=='<=' else forms[i]; defs[h if isinstance(h,str) else h[0]].append(i)
+        ground=lambda t: isinstance(t,tuple) and not _variables(t,set())
+        def truth(t):
+            """True or False if the rules settle it without the state, else None"""
+            if isinstance(t,tuple) and t[0]=='not': x=truth(t[1]); return None if x is None else not x
+            if not ground(t) or t[0] in('true','does','distinct','legal','next','init','goal','terminal','or','and','knows'): return None
+            if t in facts: return True
+            d=defs.get(t[0],[])
+            if len(t)==1 and d and all(forms[i][0]=='<=' and len(forms[i])>2 for i in d):        # a name without arguments
+                v_=[[truth(x) for x in forms[i][2:]] for i in d]
+                if any(all(x is True for x in q) for q in v_): return True
+                if all(any(x is False for x in q) for q in v_): return False
+            if t[0]=='role': return False
+            return None
+        for i in alive():
+            f=forms[i]
+            if f[0]!='<=': continue
+            body_=list(dict.fromkeys(f[2:])); known=[truth(t) for t in body_]; name=f[1] if isinstance(f[1],str) else f[1][0]
+            if any(x is False for x in known) or any(deny(t) in body_ for t in body_):
+                other=[k for k in defs[name] if k!=i and k not in gone]
+                near=[k for k in other if set(forms[k][2:] if forms[k][0]=='<=' else ())<=set(body_)]
+                gone[i]=near[0] if near else other[0] if other else None
+                if gone[i] is None: del gone[i]                                   # the only rule of its name stays: it says that this never holds
+                continue
+            body_=[t for t,x in zip(body_,known) if x is not True] or body_[:1]
+            forms[i]=f[:2]+tuple(body_)
+        for name,q in defs.items():
+            q=[i for i in q if i not in gone and forms[i][0]=='<=']
+            for i in q:
+                for k in q:
+                    if i==k or i in gone or k in gone: continue
+                    if covers(forms[k],forms[i]) and not covers(forms[i],forms[k]): gone[i]=k; continue
+                    if forms[i][1]==forms[k][1] and len(forms[i])==len(forms[k])>3 and i>k:
+                        a,b=set(forms[i][2:]),set(forms[k][2:]); x,y=a-b,b-a
+                        if len(x)==len(y)==1 and deny(next(iter(x)))==next(iter(y)) and not _variables(next(iter(x)),set()):
+                            forms[k]=forms[k][:2]+tuple(t for t in forms[k][2:] if t not in y); gone[i]=k
+        if (forms,gone)==before: return forms,gone
+
+
 def show(grouping,now,setup):
     """`grouping` with the groups `now`, in its candidates too; `setup`: statements whose groups are no candidates."""
     from lgref.identify.v2 import Candidate
@@ -439,7 +510,6 @@ def partition(grouping,nodes):
     for n in nodes:
         k=tuple(i for i,g in enumerate(now) if n.node_id in g)
         if len(k)>1: several[k].add(n.node_id)
-    if not several: return grouping
     for ids in several.values():
         for g in now: g-=ids
     return show(grouping,[g for g in now if g]+list(several.values()),{n.node_id for n in nodes if n.head_kind=='role'})

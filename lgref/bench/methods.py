@@ -1251,7 +1251,26 @@ def lgref_v23_c3f12j(nodes, seed=0, together=None, **_kw):
 def lgref_v23_fine(nodes, seed=0, together=None, **_kw):
     """V2.3 with the finer rules asked for on 2027-01-01 (lgref.identify.v23_fine). DRAFT."""
     from lgref.identify import v23_fine
-    return v23_fine.partition(lgref_v23_c3f12l(nodes, seed=seed, together=together, fine=True), nodes)
+    from lgref.identify import v23_order
+    from lgref.identify.clauses import normalize
+    forms, gone = v23_fine.plain_logic([n.raw for n in nodes])
+    kept = [i for i in range(len(nodes)) if i not in gone]
+    if gone or any(forms[i] != nodes[i].raw for i in kept):
+        plain = normalize([forms[i] for i in kept])
+        out = lgref_v23_c3f12l(plain, seed=seed, fine=True)
+        out = v23_order.map_back(out, plain, [nodes[i] for i in kept])
+        out.groups = [set(g) for g in out.groups]
+        for i in gone:                                      # with the rule it repeats
+            k = i
+            while k in gone:
+                k = gone[k]
+            for g in out.groups:
+                if nodes[k].node_id in g:
+                    g.add(nodes[i].node_id)
+        out.node_ids = [n.node_id for n in nodes]
+    else:
+        out = lgref_v23_c3f12l(nodes, seed=seed, together=together, fine=True)
+    return v23_fine.partition(out, nodes)
 
 
 def lgref_v23_c3f12l(nodes, seed=0, together=None, fine=False, **_kw):
