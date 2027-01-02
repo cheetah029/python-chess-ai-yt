@@ -1196,23 +1196,26 @@ Caller hook: when a player declines an offered jump-capture (the
                     return True
         return False
 
-    def _manipulable_by(self, player, row, col, queens):
-        """`player`'s base-form queen may manipulate what stands at
-        (row, col), and it has somewhere to go; Restriction 2 is left
-        aside."""
+    def _seen_by(self, player, row, col, queens):
+        """`player`'s base-form queen sees what stands at (row, col), and it
+        is a piece she may manipulate. Restriction 2 is left aside."""
         target = self.squares[row][col].piece
         return (target.color not in (player, 'none')
                 and not isinstance(target, (King, Queen))
-                and self._has_turn(row, col)
                 and any(self._has_unblocked_queen_los(r, c, row, col)
                         for r, c in queens.get(player, ())))
 
+    def _manipulable_by(self, player, row, col, queens):
+        """... and it has somewhere to go."""
+        return (self._seen_by(player, row, col, queens)
+                and self._has_turn(row, col))
+
     def _usable_by(self, player, row, col, queens):
-        """`player` may move the piece at (row, col) this turn: their own
-        and not frozen, or one their queen can manipulate."""
+        """`player` may capture with the piece at (row, col) this turn:
+        their own and not frozen, or one their queen can manipulate."""
         piece = self.squares[row][col].piece
         return (not piece.moved_by_queen if piece.color == player
-                else self._manipulable_by(player, row, col, queens))
+                else self._seen_by(player, row, col, queens))
 
     def _armed_bishop_reaches(self, player, row, col, target, queens):
         """The armed bishop at (row, col) can capture the piece that just
@@ -1225,13 +1228,12 @@ Caller hook: when a player declines an offered jump-capture (the
 
     def _has_turn(self, row, col):
         """The piece at (row, col) has a spatial move, leaving a freeze
-        aside. Asked only of pieces a queen can manipulate. A bishop is
-        said to have one without a look at the safety of its squares: that
-        none of them is safe cannot be told cheaply, and is next to
-        impossible."""
+        aside. Asked only of pieces a queen can manipulate, and never of a
+        bishop that is armed: one that is frozen, or that just moved, is
+        not."""
         piece = self.squares[row][col].piece
         if isinstance(piece, Bishop):
-            return True
+            return self._bishop_has_a_safe_square(piece, row, col)
 
         def open_to(r, c):
             return Square.in_range(r, c) and (
@@ -1268,6 +1270,32 @@ Caller hook: when a player declines an offered jump-capture (the
                     and self._manipulable_by(player, row, col, queens)
                     and self._last_move_capture(player, row, col, queens,
                                                 armed_bishops)))
+
+    def _bishop_has_a_safe_square(self, bishop, row, col):
+        """Some empty square is safe for this bishop, by the rule of
+        `bishop_moves` (#669). The threats are worked out with the bishop
+        lifted off, and every list is put back: this is asked while moves
+        are being filtered, when other code still reads the lists."""
+        square = self.squares[row][col]
+        square.piece = None
+        try:
+            unsafe = set()
+            for r, line in enumerate(self.squares):
+                for c, sq in enumerate(line):
+                    enemy = sq.piece
+                    if (not sq.has_enemy_piece(bishop.color)
+                            or isinstance(enemy, Bishop)):
+                        continue
+                    before = enemy.threat_squares
+                    self._compute_threat_squares(enemy, r, c)
+                    unsafe.update((t.row, t.col) for t in enemy.threat_squares)
+                    enemy.threat_squares = before
+            return any(sq.piece is None and (r, c) != (row, col)
+                       and (r, c) not in unsafe
+                       for r, line in enumerate(self.squares)
+                       for c, sq in enumerate(line))
+        finally:
+            square.piece = bishop
 
     def _capturable_by(self, player, row, col, queens):
         """In this turn of `player` some piece could capture what stands at

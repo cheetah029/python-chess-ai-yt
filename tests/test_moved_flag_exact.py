@@ -245,6 +245,103 @@ def test_a_freeze_counts_only_if_the_piece_could_move():
             assert (states[0][0] != states[1][0]) == (states[0][1] != states[1][1]) == (gone is not None), (at, gone)
 
 
+def _bishop_among_threats(rng):
+    """A bishop of White, which Black has just moved by manipulation and frozen, or which has just moved itself and is seen by
+    Black's queen; and so many black (or white) rooks, knights and others that often no free square is safe for it."""
+    frozen = rng.random() < .5
+    player = 'white' if frozen else 'black'        # the player to move
+    squares = [(r, c) for r in range(8) for c in range(8)]
+    rng.shuffle(squares)
+    bishop = Bishop('white')
+    bishop.moved_last_turn, bishop.moved_by_queen = True, frozen
+    pieces = {squares.pop(): bishop, squares.pop(): King('white'), squares.pop(): King('black')}
+    if not frozen:
+        pieces[squares.pop()] = Queen('black')
+    for _ in range(rng.randint(6, 11)):
+        pieces[squares.pop()] = rng.choice((Rook, Rook, Rook, Knight, Knight, Pawn, Pawn, Queen, Bishop))('black')
+    for _ in range(rng.randint(0, 25)):
+        pieces[squares.pop()] = Pawn('white')
+    if rng.random() < .3:
+        pieces[squares.pop()] = Boulder()
+    engine = _engine(player, pieces, boulder=True)
+    if rng.random() < .7 or any(isinstance(p, Boulder) for p in pieces.values()):
+        engine.board.boulder = None
+    if rng.random() < .6:                          # White's own pawns take the safe squares, all or all but a few
+        own, board = _engine('white', pieces, boulder=True), engine.board
+        own.board.boulder = board.boulder
+        bishop.moved_by_queen = bishop.moved_last_turn = False
+        while True:
+            safe = [t.to_sq for t in own.get_all_legal_turns() if t.piece is bishop and not t.is_capture]
+            if len(safe) <= rng.choice((0, 0, 0, 2)):
+                break
+            for r, c in safe:
+                own.board.squares[r][c].piece = board.squares[r][c].piece = Pawn('white')
+        bishop.moved_last_turn, bishop.moved_by_queen = True, frozen
+    return engine, bishop, frozen
+
+
+def test_a_bishop_counts_as_movable_only_if_a_free_square_is_safe():
+    """The user (2027-01-01, #669): a player may set up that every free square is unsafe. Then a freeze on the bishop changes
+    nothing, nor does it that the bishop just moved."""
+    game = GGPGame.from_file(GDL)
+    seen = collections.Counter()
+    for seed in range(600):
+        engine, bishop, frozen = _bishop_among_threats(random.Random(seed))
+        board, player = engine.board, engine.current_player
+        answers = []
+        for mark in (True, False):
+            bishop.moved_last_turn = mark
+            bishop.moved_by_queen = mark and frozen
+            turns = _turns(engine)
+            lists = {id(sq.piece): list(sq.piece.threat_squares) for line in board.squares for sq in line if sq.piece is not None}
+            answers.append((board.get_state_hash(player), turns))
+            assert lists == {id(sq.piece): list(sq.piece.threat_squares) for line in board.squares for sq in line
+                             if sq.piece is not None}, 'asking for the state changed what other code reads'
+        counts = answers[0][0] != answers[1][0]
+        assert counts == (answers[0][1] != answers[1][1]), (seed, frozen)
+        bishop.moved_last_turn, bishop.moved_by_queen = True, frozen
+        model = game._model(frozenset(board_to_gdl_facts(board, player, 10)))
+        name = 'frozen_in' if frozen else 'moved_in'
+        assert bool(game._ask(model, (name, 'now', '?f', '?r', 'yes'))) == counts, (seed, name)
+        seen[frozen, counts] += 1
+        at = next((r, c) for r in range(8) for c in range(8) if board.squares[r][c].piece is bishop)
+        seen['no safe square'] += not board._has_turn(*at)
+    assert min(seen[True, True], seen[True, False], seen[False, True], seen[False, False], seen['no safe square']) >= 30, seen
+
+
+def test_one_free_square_for_a_bishop():
+    """The board is full of White's own pawns but for the squares named. A black pawn guards the free square from the next file only;
+    a black knight guards the square it can leap over only if it has somewhere to land."""
+    def frozen_counts(free, **others):
+        pieces = {(r, c): Pawn('white') for r in range(8) for c in range(8)}
+        pieces.update({(7, 7): King('white'), (0, 0): King('black'), (7, 0): Bishop('white')})
+        pieces[7, 0].moved_last_turn = pieces[7, 0].moved_by_queen = True
+        for name, at in others.items():
+            pieces[at] = {'pawn': Pawn('black'), 'knight': Knight('black'), 'own_knight': Knight('white'), 'own_rook': Rook('white')}[name]
+        for at in free:
+            del pieces[at]
+        engine = _engine('white', pieces)
+        counts = engine.board.get_state_hash('white') != _engine('white', _unmarked(pieces)).board.get_state_hash('white')
+        assert _gdl_marks(_engine('white', _marked(pieces)), 'frozen_in') == ({'a1'} if counts else set())
+        return counts
+
+    def _marked(pieces):
+        pieces[7, 0].moved_last_turn = pieces[7, 0].moved_by_queen = True
+        return pieces
+
+    def _unmarked(pieces):
+        pieces[7, 0].moved_last_turn = pieces[7, 0].moved_by_queen = False
+        return pieces
+
+    assert frozen_counts([(4, 4)])
+    assert not frozen_counts([(4, 4)], pawn=(4, 5))
+    assert frozen_counts([(4, 4)], pawn=(4, 6))
+    assert frozen_counts([(4, 4)], knight=(4, 3))
+    assert not frozen_counts([(4, 4), (4, 5)], knight=(4, 3))
+    assert frozen_counts([(4, 4), (4, 5)], own_knight=(4, 3))          # White's own pieces guard nothing
+    assert frozen_counts([(4, 4), (4, 5)], own_rook=(5, 4))
+
+
 def test_the_boulder_on_the_intersection_shuts_the_two_diagonals():
     """From d4 to e5 nothing passes while the boulder stands between them: a king or a queen cannot take the invulnerable knight
     there anyway, and a pawn shut in on all other squares has no turn."""
