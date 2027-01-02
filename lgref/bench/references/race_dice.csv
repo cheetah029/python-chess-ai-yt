@@ -94,7 +94,7 @@ index,statement,rules,ambiguous,note
 87,init(control(red)),who_starts,,
 88,"dicein :- true(slot(S,D))",dice_rolled,,
 89,"legal(random,roll(A,B)) :- ~dicein & face(A) & face(B)",rolling,,
-90,"legal(random,noop) :- dicein",rolling,,
+90,"legal(random,noop) :- dicein",taking_turns,,
 91,"legal(P,noop) :- player(P) & ~true(control(P))",taking_turns,,
 92,"legal(P,noop) :- true(control(P)) & ~dicein",taking_turns,,
 93,"next(slot(a,A)) :- does(random,roll(A,B))",rolling,,

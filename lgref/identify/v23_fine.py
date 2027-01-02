@@ -55,6 +55,22 @@ def finer(nodes,groups,steps=STEPS):
         m=v._head(n)[2]; name,const=key(m)
         if name not in E: continue
         kinds[name,tuple(x for x in const if not num(x[1])),asks(n)].append(n)
+    short={h:next(iter(lit(body(q[0])[0])))[0] for h,q in defs.items() if len(q)==1 and len(body(q[0]))==1 and not isinstance(body(q[0])[0],str) and body(q[0])[0][0]=='true'}
+    full=lambda k: k[2]|{short[c] for c in k[2] if c in short}
+    for name,const in dict.fromkeys(k[:2] for k in kinds):
+        mine=[k for k in kinds if k[:2]==(name,const)]; joined=[{k} for k in mine]
+        # the same move, written alike: `step(1)` and `step(2)` are not, a rook's first square and its sweep are
+        shape={k:{key(v._head(n)[2]) for n in kinds[k]} for k in mine}
+        for a in mine:
+            for b in mine:
+                if a!=b and shape[a]&shape[b] and (k0:=full(a))<=full(b):
+                    x,y=next(q for q in joined if a in q),next(q for q in joined if b in q)
+                    if x is not y: joined.remove(y); x|=y
+        for q in joined:
+            if len(q)>1:
+                rules=[n for k in mine if k in q for n in kinds[k]]
+                for k in q: del kinds[k]
+                kinds[name,const,frozenset().union(*(k[2] for k in q))]=rules
     kind_of={n.node_id:k for k,q in kinds.items() for n in q}
     if 'M' in steps:
         patterns={k:{key(v._head(n)[2]) for n in q} for k,q in kinds.items()}
@@ -105,9 +121,11 @@ def finer(nodes,groups,steps=STEPS):
             todo=[h for h in todo if h not in fam]; take({n.node_id for h in fam for n in marks[h]})
     if 'T' in steps and names:
         pas=set().union(*(p for p,_i,_m in names.values())); home=next((g for g in G if g&pas),None)
-        waits={(v._head(n)[2],()) for n in nodes if n.node_id in set().union(*(i for _p,i,_m in names.values())) and isinstance(v._head(n)[2],str)}
+        nothing=[n for n in nodes if n.head_kind=='legal' and isinstance(v._head(n)[2],str) and not _var(v._head(n)[2]) and v._head(n)[2] not in E]
+        waits={(v._head(n)[2],()) for n in nothing if n.node_id in set().union(*(i for _p,i,_m in names.values()))}
         if home is not None and waits:
-            go={n.node_id for n in nodes if v.fluent(n) and v.only_keeps(n.raw) and asked_moves(n) and {key(a) for a in asked_moves(n)}<=waits and len(next(g for g in G if n.node_id in g))==1}
+            go={n.node_id for n in nothing if (v._head(n)[2],()) in waits}
+            go|={n.node_id for n in nodes if v.fluent(n) and v.only_keeps(n.raw) and asked_moves(n) and {key(a) for a in asked_moves(n)}<=waits and len(next(g for g in G if n.node_id in g))==1}
             for g in G:
                 if g is not home: g-=go
             home|=go
@@ -193,7 +211,8 @@ def finer(nodes,groups,steps=STEPS):
             lits=[{c:no for t in body(n) for c,no in lit(t) if c in defs or c.startswith('true:')} for n in q]
             if all(any(a[c]!=b[c] for b in lits if b is not a for c in set(a)&set(b)) for a in lits): continue                           # the cases of one rule
             by_rule=[(n,no) for n,no in uses[h] if n not in q]
-            if by_rule and all(n.head_kind=='derived' for n,_no in by_rule) and len({_head_name(n.raw) for n,_no in by_rule})==1 and not any(no for _n,no in by_rule): continue
+            # it decides something by itself: a rule about moves, effects or endings asks that it holds
+            if not any(n.head_kind=='fluent_write' or not no and n.head_kind in('legal','terminal','goal') for n,no in by_rule): continue
             for n in q: take({n.node_id})
             parted.add(h)
     if 'C' in steps:
@@ -275,7 +294,7 @@ def finer(nodes,groups,steps=STEPS):
             for t in body(n):
                 for c,no in lit(t):
                     b=unit_of.get(c)
-                    if b is not None and n.node_id not in units[b]: asked_by[b].add((n.node_id,2 if no else 0 if n.head_kind in('legal','next','terminal','goal') else 1))
+                    if b is not None and n.node_id not in units[b]: asked_by[b].add((n.node_id,2 if no else 0 if n.head_kind in('legal','fluent_write','terminal','goal') else 1))
         for _ in range(6):
             where={i:k for k,g in enumerate(G) for i in g}; moved=False
             for h,ids in units.items():
@@ -351,11 +370,9 @@ def read_in(nodes,groups):
 
 def _read_in(nodes,forms,groups):
     read,inside=read_inside(forms)
-    kept=[i for i in range(len(nodes)) if i not in inside]; view=v.ranked_nodes([read[i] for i in kept])
-    to={nodes[i].node_id:x.node_id for i,x in zip(kept,view)}; back={b:a for a,b in to.items()}
-    if len(back)<len(to): return [g for g in groups if g]                    # two rules read alike: leave them as written
-    now=finer(view,[q for q in (frozenset(to[i] for i in g if i in to) for g in groups) if q])
-    now=[{back[i] for i in g} for g in now]; where={i:g for g in now for i in g}
+    kept=[i for i in range(len(nodes)) if i not in inside]; ids=[nodes[i].node_id for i in kept]
+    view=v.named_nodes([read[i] for i in kept],ids); mine=set(ids)
+    now=[set(g) for g in finer(view,[q for q in (frozenset(i for i in g if i in mine) for g in groups) if q])]; where={i:g for g in now for i in g}
     for i in inside:
         k=i
         while k in inside: k=inside[k]

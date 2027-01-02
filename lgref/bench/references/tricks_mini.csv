@@ -61,7 +61,7 @@ index,statement,rules,ambiguous,note
 54,"sees(P,played(Q,S,R)) :- player(P) & does(Q,play(S,R))",seeing_play,,
 55,ledsome :- true(led(S)),following_suit,,
 56,"holds(P,S) :- true(hand(P,S,R))",following_suit,,
-57,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & ~ledsome",playing,,
+57,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & ~ledsome",following_suit,,
 58,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(S))",following_suit,,
 59,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(L)) & ~holds(P,L)",following_suit,,
 60,"next(led(S)) :- does(P,play(S,R)) & ~ledsome",following_suit,,
