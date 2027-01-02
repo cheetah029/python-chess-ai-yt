@@ -1248,7 +1248,12 @@ def lgref_v23_c3f12j(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f12j')
 
 
-def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
+def lgref_v23_fine(nodes, seed=0, together=None, **_kw):
+    """V2.3 with the finer rules asked for on 2027-01-01 (lgref.identify.v23_fine). DRAFT."""
+    return lgref_v23_c3f12l(nodes, seed=seed, together=together, fine=True)
+
+
+def lgref_v23_c3f12l(nodes, seed=0, together=None, fine=False, **_kw):
     """V2.3 final amendment (#653): 12k with every order-, name- and position-dependent decision
     replaced by an order-free one (lgref.identify.v23_order). The statements are read again inside
     the amendment's scope, each with its content id; the whole 12k chain runs inside the scope;
@@ -1321,6 +1326,9 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 forms, order = v23_order.standard_form(forms)
                 ranked = v23_order.ranked_nodes(forms)
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
+                if fine:
+                    from lgref.identify import v23_fine
+                    out = v23_fine.refine(out, ranked)
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
                 out.node_ids = list(dict.fromkeys(out.node_ids))     # a rule read as two cases is one statement
                 out = v23_order.lone_cases(out, about, view, aside)
@@ -1519,6 +1527,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3f12j', lgref_v23_c3f12j),
     ('lgref_v23_c3f12k', lgref_v23_c3f12k),
     ('lgref_v23_c3f12l', lgref_v23_c3f12l),
+    ('lgref_v23_fine', lgref_v23_fine),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
