@@ -1,7 +1,6 @@
 game: peg_solitaire
 author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; development game; 2027-01-01, by docs/paper-a/rules-for-answer-sheets.md
 rules:
-- counting_pegs
 - geometry
 - jumping
 - no_jump_ends
@@ -13,7 +12,6 @@ not_covered:
   players: a game without its players is no game
   starting_position: without it there is nothing to play with; another position would be a change, not a removal
   geometry: 'a shared helper or table: several rules read it, so taking it out alone would take out parts of all of them'
-  counting_pegs: 'the count is kept only to be paid: without it nothing can be paid, which is the removal of the score'
 changes:
 - id: full_no_jumping
   rule: jumping

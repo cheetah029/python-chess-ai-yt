@@ -4,6 +4,7 @@ rules:
 - car_wins
 - choosing
 - doors
+- game_end
 - hiding
 - opening
 - players
@@ -12,6 +13,7 @@ rules:
 - switching
 targeted: {}
 not_covered:
+  game_end: without an end after the last stage no role has a move and no game is left
   players: a game without its players is no game
   starting_position: without it there is nothing to play with; another position would be a change, not a removal
   stages: 'The stage counter is the game''s clock: it orders hiding and choosing, opening, and switching, and its last stage is the end. Without it no action has
