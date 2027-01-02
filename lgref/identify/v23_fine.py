@@ -145,18 +145,24 @@ def finer(nodes,groups,steps=STEPS):
                         home[0]|=mine
                     elif any(n.raw[0]=='<=' for n in q): take(mine)
                 parted.add(h); break
+    rests={h:set() for h in dyn}                                    # {name: the facts behind it, and the constants it tells things apart by}
+    while True:
+        more=False
+        for h in dyn:
+            now=set()
+            for d in defs[h]:
+                for t in body(d):
+                    if isinstance(t,tuple) and t[0]=='distinct': now|={('not',x) for x in t[1:] if not _var(x)}
+                    for x,_no in lit(t):
+                        if x.startswith('true:') or x=='does': now.add(x)
+                        elif x in dyn: now|=rests[x]
+            if not now<=rests[h]: rests[h]|=now; more=True
+        if not more: break
+
     def sig(n):
         """What a rule rests on: the facts behind each condition, whether it is denied, and the constants things are told apart by. Tables do not count: a
         row, a column and a diagonal rest on the same cells."""
-        def behind(c,seen=()):
-            if c.startswith('true:') or c=='does': return {c}
-            out=set()
-            for d in defs[c]:
-                for t in body(d):
-                    if isinstance(t,tuple) and t[0]=='distinct': out|={('not',x) for x in t[1:] if not _var(x)}
-                    for x,_no in lit(t):
-                        if (x.startswith('true:') or x=='does' or x in dyn) and x not in seen+(c,): out|=behind(x,seen+(c,))
-            return out
+        behind=lambda c: {c} if c.startswith('true:') or c=='does' else rests[c]
         out=set()
         for t in body(n):
             for c,no in lit(t):
@@ -258,15 +264,17 @@ def finer(nodes,groups,steps=STEPS):
                             if boss[x]==h: boss[x]=boss[u]
         units=collections.defaultdict(set)
         for h,b in boss.items(): units[b]|={n.node_id for n in defs[h]}
+        unit_of={h:b for h,b in boss.items()}; asked_by=collections.defaultdict(set)
+        for n in nodes:
+            for t in body(n):
+                for c,no in lit(t):
+                    b=unit_of.get(c)
+                    if b is not None and n.node_id not in units[b]: asked_by[b].add((n.node_id,2 if no else 0 if n.head_kind in('legal','next','terminal','goal') else 1))
         for _ in range(6):
             where={i:k for k,g in enumerate(G) for i in g}; moved=False
             for h,ids in units.items():
                 strong,weak,denied=set(),set(),set()
-                for n in nodes:
-                    if n.node_id in ids: continue
-                    for t in body(n):
-                        for c,no in lit(t):
-                            if c in defs and defs[c] and defs[c][0].node_id in ids: (denied if no else strong if n.head_kind in('legal','next','terminal','goal') else weak).add(where[n.node_id])
+                for i,how in asked_by[h]: (denied if how==2 else strong if how==0 else weak).add(where[i])
                 u=strong|weak|denied
                 if not u: continue
                 if h in dyn: u=u if len(u)==1 else strong if len(strong)==1 else strong|weak if len(strong|weak)==1 else u
