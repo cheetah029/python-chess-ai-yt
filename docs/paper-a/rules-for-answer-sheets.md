@@ -19,7 +19,7 @@ One group is one rule that a player would recognise, that has one purpose, and w
 ## What is split
 
 3. **Ways to win, to lose, to draw:** one rule each ("a line wins", "a full board is a draw", "both royal pieces captured", "no legal turn"). When the game ends in such a way and what it pays are one rule.
-4. **The players**, **who starts**, and **the starting position** are three rules. Who starts could change without moving a piece.
+4. **The players**, **who starts**, and **the starting position** (everything else that holds at the start, also counters and marks) are three rules. Who starts could change without moving a piece.
 5. **Taking turns** is one rule together with the waiting player's "nothing to do", also when chance waits. Waiting never belongs to a move.
 6. **Each kind of piece's movement** is its own rule, also where pieces stand in one table.
 7. **Moving and capturing** are two rules if they can be separated: either could be removed or changed while the other stays. Geometry that both use is a group of its own.

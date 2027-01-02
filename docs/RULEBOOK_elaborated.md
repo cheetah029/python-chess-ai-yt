@@ -501,7 +501,7 @@ A player may not make a turn that causes a board state to appear **for the third
 
 Not part of a board state: the literal squares of the last move, the repetition rule's own counts, and the distance counts of the tiny endgame rule. The last two change which turns are legal, but they count earlier states. If they were part of a state, no state could ever appear a third time.
 
-One thing is not worked out: a bishop is taken to have a move without asking whether every free square is unsafe, which is next to impossible. (Implementation note: `get_state_hash` also holds `forbidden_square` and `forbidden_zone`, which belong to alternate manipulation modes and are always `None` under the active rule.)
+A bishop has a move only if some free square is safe for it. A player can set up that none is; then a freeze on the bishop changes nothing and does not count (#669). (Implementation note: `get_state_hash` also holds `forbidden_square` and `forbidden_zone`, which belong to alternate manipulation modes and are always `None` under the active rule.)
 
 **History.** Positional only (2026-05-13); every flag that determines the legal moves (2026-05-26); "just moved" and "armed" only where they matter, and White's first turn (2027-01-01, #664, #666); functional equivalence (2027-01-01, #667). Until #667 the freeze and the invulnerability always counted, and the no-return square was left out while the boulder waited or that square was occupied.
 
