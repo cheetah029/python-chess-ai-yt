@@ -1021,17 +1021,13 @@ Caller hook: when a player declines an offered jump-capture (the
         Hashed per piece (every piece on the board contributes an entry):
           - position (row, col)
           - piece type (name) + color + royal flag + transformed flag
-          - `moved_by_queen` (Restriction 1 freeze under the active
-            "freeze" manipulation rule): if true, the piece cannot make
-            a spatial move on its next turn
+          - `moved_by_queen` (Restriction 1 freeze): the piece cannot
+            make a spatial move this turn; only if it would have one
           - `forbidden_square` and `forbidden_zone`: per-piece flags from
             ALTERNATE manipulation-mode variants (not the active rule;
             always None under freeze mode but kept here so variant runs
             under `--manipulation-mode original` / `exclusion_zone` also
             have correct repetition detection)
-          - `invulnerable`: piece cannot be captured (filters opposing
-            captures); a transient per-piece status that materially
-            changes the legal-move set this turn
           - `moved_last_turn` (from the FIRST-CLASS per-piece flag,
             2026-07-20 redesign; hashed CONDITIONALLY): True iff the
             piece carries the flag AND the flag changes a legal turn
@@ -1048,19 +1044,28 @@ Caller hook: when a player declines an offered jump-capture (the
             positions with the same legal turns.
           - `reactive_armed` (from the FIRST-CLASS per-bishop flag;
             hashed only if that bishop can capture the piece that just
-            moved in this turn, #666): set by Board.move at BEGIN-time — the bishop had clear
-            diagonal LoS to the move's initial square when the move
+            moved in this turn, #666): set by Board.move at BEGIN-time —
+            the bishop had clear diagonal LoS to the move's initial square when the move
             began. Hashing the stored flag (rather than re-deriving
             from the post-move position) closes the former gap where a
             mover landing on its own trail blocked the post-move LoS
             check while generation still offered the capture.
 
         Hashed at game-state level:
-          - boulder state (cooldown + last_square + intersection flag,
-            and whether this is White's first turn, when White may not
+          - boulder state, always: cooldown + last_square (both decide
+            later turns too) + intersection flag, and whether this is White's first turn, when White may not
             move it, #666)
           - whose turn it is (`next_player`)
-          - sorted list of invulnerable-piece squares
+          - the invulnerable pieces, if that takes a capture from the
+            player to move
+
+        TWO STATES ARE THE SAME WHEN THEY ARE FUNCTIONALLY EQUIVALENT
+        (the user, 2027-01-01, #667): the same pieces, the same player to
+        move, the same legal turns, and each of them leads to equivalent
+        states. The marks of the last turn (frozen, invulnerable, moved,
+        armed) end within this turn, so they count only if they change a
+        legal turn now. The alternate manipulation modes, whose marks last
+        longer, are not covered by that argument.
 
         NOT hashed:
           - the literal coordinates of `last_move.final` or
@@ -1080,7 +1085,7 @@ Caller hook: when a player declines an offered jump-capture (the
         # flag. Row-major order is sorted order for (row, col), so the
         # invulnerable list needs no sort (#279).
         state = []
-        invulnerable_squares = []
+        invulnerable = []
         queens = {'white': [], 'black': []}
         flagged = []
         armed_bishops = []
@@ -1094,7 +1099,7 @@ Caller hook: when a player declines an offered jump-capture (the
                 if reactive_armed:
                     armed_bishops.append((len(state), row, col))
                 if piece.invulnerable:
-                    invulnerable_squares.append((row, col))
+                    invulnerable.append((row, col))
                 if (isinstance(piece, Queen) and not piece.is_transformed
                         and piece.color in queens):
                     queens[piece.color].append((row, col))
@@ -1102,30 +1107,19 @@ Caller hook: when a player declines an offered jump-capture (the
                     flagged.append((len(state), row, col))
                 entry = (row, col, piece.name, piece.color,
                          piece.is_royal, piece.is_transformed,
-                         piece.moved_by_queen,
+                         piece.moved_by_queen and self._has_turn(row, col),
                          piece.forbidden_square,
                          (tuple(piece.forbidden_zone)
                           if piece.forbidden_zone else None),
                          False,
                          False)
-                # Boulder has additional state that affects the game.
+                # The boulder's waiting time and the square it may not
+                # return to last over several turns, so they always count:
+                # also while it waits, or while that square is occupied,
+                # they decide a later turn (#667).
                 if isinstance(piece, Boulder):
-                    # `last_square` only constrains legal moves when the
-                    # no-return rule actually adds a restriction beyond
-                    # other movement rules. That requires:
-                    #   - boulder is not on cooldown (else can't move),
-                    #   - last_square is adjacent (chebyshev-1) to the
-                    #     boulder (else not in the destination set),
-                    #   - last_square is empty (else: a pawn there allows
-                    #     the boulder to capture-return, bypassing
-                    #     no-return; a non-pawn there blocks the boulder
-                    #     for other reasons, making no-return moot).
-                    # Two states with different last_square values that
-                    # all fail one of these conditions produce the same
-                    # legal-move set and should hash identically.
-                    effective_last_sq = self._effective_boulder_last_square(
-                        piece, row, col)
-                    entry = entry + (piece.cooldown, effective_last_sq)
+                    entry = entry + (piece.cooldown, self._no_return_square(
+                        piece, row, col))
                 state.append(entry)
 
         # The two flags of the last move are hashed only where they change
@@ -1137,10 +1131,10 @@ Caller hook: when a player declines an offered jump-capture (the
                     [(r, c) for _index, r, c in armed_bishops]):
                 entry = state[index]
                 state[index] = entry[:9] + (True,) + entry[10:]
-        if flagged:
+        if flagged and flagged[0][1:] not in invulnerable:
             target = flagged[0][1:]
             for index, row, col in armed_bishops:
-                if self._armed_bishop_captures(next_player, row, col,
+                if self._armed_bishop_reaches(next_player, row, col,
                                                target, queens):
                     entry = state[index]
                     state[index] = entry[:10] + (True,) + entry[11:]
@@ -1156,7 +1150,11 @@ Caller hook: when a player declines an offered jump-capture (the
         # Whose turn
         state.append(('turn', next_player))
         # Currently-invulnerable pieces, in sorted (row-major) order.
-        state.append(('invulnerable', tuple(invulnerable_squares)))
+        state.append(('invulnerable', tuple(
+            (row, col) for row, col in invulnerable
+            if self._invulnerability_matters(
+                next_player, row, col, queens,
+                [(r, c) for _index, r, c in armed_bishops]))))
         return tuple(state)
 
     def _moved_flag_matters(self, player, row, col, queens, armed_bishops):
@@ -1174,20 +1172,25 @@ Caller hook: when a player declines an offered jump-capture (the
         `queens`: {colour: squares of its base-form queens};
         `armed_bishops`: squares of the bishops with a begin-time arming.
         """
-        piece = self.squares[row][col].piece
-        if self._manipulable_by(player, row, col, queens):
-            return True
-        if piece.invulnerable:
-            return False
-        if any(self._armed_bishop_captures(player, r, c, (row, col), queens)
+        return (self._manipulable_by(player, row, col, queens)
+                or (not self.squares[row][col].piece.invulnerable
+                    and self._last_move_capture(player, row, col, queens,
+                                                armed_bishops)))
+
+    def _last_move_capture(self, player, row, col, queens, armed_bishops):
+        """In this turn of `player` a knight's leap or an armed bishop could
+        capture the piece that just moved to (row, col), if it is not
+        invulnerable."""
+        if any(self._armed_bishop_reaches(player, r, c, (row, col), queens)
                for r, c in armed_bishops):
             return True
         if self.knight_mode == self.KNIGHT_MODE_LEGACY:
             return False            # that knight never asks what just moved
+        color = self.squares[row][col].piece.color
         for r in range(max(0, row - 1), min(ROWS, row + 2)):
             for c in range(max(0, col - 1), min(COLS, col + 2)):
                 knight = self.squares[r][c].piece
-                if (isinstance(knight, Knight) and knight.color != piece.color
+                if (isinstance(knight, Knight) and knight.color != color
                         and self._has_landing_over(r, c, row, col)
                         and self._usable_by(player, r, c, queens)):
                     return True
@@ -1195,10 +1198,12 @@ Caller hook: when a player declines an offered jump-capture (the
 
     def _manipulable_by(self, player, row, col, queens):
         """`player`'s base-form queen may manipulate what stands at
-        (row, col), leaving Restriction 2 aside."""
+        (row, col), and it has somewhere to go; Restriction 2 is left
+        aside."""
         target = self.squares[row][col].piece
         return (target.color not in (player, 'none')
                 and not isinstance(target, (King, Queen))
+                and self._has_turn(row, col)
                 and any(self._has_unblocked_queen_los(r, c, row, col)
                         for r, c in queens.get(player, ())))
 
@@ -1209,14 +1214,107 @@ Caller hook: when a player declines an offered jump-capture (the
         return (not piece.moved_by_queen if piece.color == player
                 else self._manipulable_by(player, row, col, queens))
 
-    def _armed_bishop_captures(self, player, row, col, target, queens):
+    def _armed_bishop_reaches(self, player, row, col, target, queens):
         """The armed bishop at (row, col) can capture the piece that just
-        moved to `target` in this turn of `player` (#666)."""
+        moved to `target` in this turn of `player` (#666), if that piece is
+        not invulnerable."""
         moved = self.squares[target[0]][target[1]].piece
         return (self.enable_bishop_reactive
-                and not moved.invulnerable
                 and moved.color != self.squares[row][col].piece.color
                 and self._usable_by(player, row, col, queens))
+
+    def _has_turn(self, row, col):
+        """The piece at (row, col) has a spatial move, leaving a freeze
+        aside. Asked only of pieces a queen can manipulate. A bishop is
+        said to have one without a look at the safety of its squares: that
+        none of them is safe cannot be told cheaply, and is next to
+        impossible."""
+        piece = self.squares[row][col].piece
+        if isinstance(piece, Bishop):
+            return True
+
+        def open_to(r, c):
+            return Square.in_range(r, c) and (
+                self.squares[r][c].piece is None
+                or self.squares[r][c].has_capturable_enemy_piece(piece.color))
+
+        if isinstance(piece, Pawn):
+            ahead = row + piece.dir
+            return (open_to(ahead, col)
+                    or any(Square.in_range(row, c)
+                           and self.squares[row][c].piece is None
+                           for c in (col - 1, col + 1))
+                    or any(Square.in_range(ahead, c)
+                           and self.squares[ahead][c]
+                           .has_capturable_enemy_piece(piece.color)
+                           and not self.centre_crossing_blocked(
+                               row, col, ahead, c)
+                           for c in (col - 1, col + 1)))
+        if isinstance(piece, Rook):
+            return any(open_to(row + dr, col + dc)
+                       for dr, dc in ((-1, 0), (0, 1), (1, 0), (0, -1)))
+        return any(open_to(row + dr, col + dc)
+                   for dr, dc in self.KNIGHT_DIFFS)
+
+    def _invulnerability_matters(self, player, row, col, queens,
+                                 armed_bishops):
+        """The invulnerability of the piece at (row, col) takes a legal turn
+        from `player` (#667). Some piece could capture it by moving onto it;
+        or it just moved, which already counts because of a queen, and a
+        leap or an armed bishop could capture it. (If its move does not count
+        already, those captures are missing either way.)"""
+        return (self._capturable_by(player, row, col, queens)
+                or (self.squares[row][col].piece.moved_last_turn
+                    and self._manipulable_by(player, row, col, queens)
+                    and self._last_move_capture(player, row, col, queens,
+                                                armed_bishops)))
+
+    def _capturable_by(self, player, row, col, queens):
+        """In this turn of `player` some piece could capture what stands at
+        (row, col) by moving onto it, if it were not invulnerable."""
+        color = self.squares[row][col].piece.color
+
+        def takes(r, c):
+            piece = self.squares[r][c].piece
+            dr, dc = row - r, col - c
+            if isinstance(piece, (King, Queen)):
+                return (max(abs(dr), abs(dc)) == 1
+                        and not self.centre_crossing_blocked(r, c, row, col))
+            if isinstance(piece, Pawn):
+                return (dr == piece.dir and abs(dc) <= 1
+                        and not self.centre_crossing_blocked(r, c, row, col))
+            if isinstance(piece, Knight):
+                return (dr, dc) in self.KNIGHT_DIFFS
+            if isinstance(piece, Rook):
+                return self._rook_reaches(r, c, row, col)
+            return False
+
+        return any(
+            self.squares[r][c].piece is not None
+            and self.squares[r][c].piece.color not in (color, 'none')
+            and takes(r, c) and self._usable_by(player, r, c, queens)
+            for r in range(ROWS) for c in range(COLS))
+
+    def _rook_reaches(self, r, c, to_r, to_c):
+        """A rook at (r, c) reaches the occupied square (to_r, to_c): one
+        step, then a turn and any number of free squares."""
+        for dr, dc in ((-1, 0), (0, 1), (1, 0), (0, -1)):
+            step_r, step_c = r + dr, c + dc
+            if (step_r, step_c) == (to_r, to_c):
+                return True
+            if (not Square.in_range(step_r, step_c)
+                    or self.squares[step_r][step_c].piece is not None):
+                continue
+            along, across = ((to_c - step_c, to_r - step_r) if dr
+                             else (to_r - step_r, to_c - step_c))
+            if across or not along:
+                continue
+            sign = 1 if along > 0 else -1
+            if all(self.squares[step_r + (0 if dr else k)]
+                   [step_c + (k if dr else 0)].piece is None
+                   for k in range(sign, along, sign)):
+                return True
+        return False
 
     def _has_landing_over(self, r, c, over_r, over_c):
         """True iff a knight at (r, c) has an EMPTY landing square whose
@@ -1230,31 +1328,15 @@ Caller hook: when a player declines an offered jump-capture (the
                     return True
         return False
 
-    def _effective_boulder_last_square(self, boulder, boulder_r, boulder_c):
-        """Return the boulder's last_square IFF it actually restricts legal
-        moves at the current position, else None.
-
-        The no-return rule applies only to non-capturing moves; a pawn at
-        last_square allows a capture-return (which bypasses no-return). A
-        non-pawn at last_square blocks the boulder for other reasons (the
-        boulder captures pawns only). So last_square restricts legal moves
-        only when:
-
-          - boulder.cooldown == 0 (boulder can move at all this turn), AND
-          - last_square is adjacent (chebyshev-1) to boulder, AND
-          - last_square is empty.
-
-        Otherwise, two states differing only in last_square produce the
-        same legal-move set and should hash identically.
-        """
-        if boulder.last_square is None or boulder.cooldown > 0:
+    def _no_return_square(self, boulder, row, col):
+        """The square the boulder may not return to, or None. It always
+        counts while it is remembered (#667). After the boulder's first move
+        there is none: it came from the intersection, which is no square
+        next to it."""
+        last = boulder.last_square
+        if last is None or max(abs(last[0] - row), abs(last[1] - col)) != 1:
             return None
-        last_r, last_c = boulder.last_square
-        if max(abs(last_r - boulder_r), abs(last_c - boulder_c)) != 1:
-            return None
-        if self.squares[last_r][last_c].piece is not None:
-            return None
-        return boulder.last_square
+        return last
 
     def _has_unblocked_diagonal_los(self, from_r, from_c, to_r, to_c):
         """True iff (from) and (to) are on the same diagonal AND nothing

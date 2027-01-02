@@ -3709,8 +3709,8 @@ def test_the_threat_key_survives_an_undo():
 
 def _with_the_rule_of_664(text):
     """An old `board.py` whose `get_state_hash` decides the two flags of
-    the last move by the rules of #664 and #666, and knows White's first
-    turn. The two tests below are about HOW the board is walked, so the
+    the last move by the rules of #664 and #666, knows White's first turn,
+    and counts the other marks as #667 says. The two tests below are about HOW the board is walked, so the
     old walk is given the new rules, asked from fresh scans of the board."""
     import re
     squares = "for r in range(ROWS) for c in range(COLS) "
@@ -3733,8 +3733,17 @@ def _with_the_rule_of_664(text):
             ("reactive_armed = piece.reactive_armed\n",
              "reactive_armed = bool(piece.reactive_armed and "
              + with_flag % 'moved_last_turn'
-             + " and self._armed_bishop_captures(next_player, row, col, "
+             + " and not (lambda t: self.squares[t[0]][t[1]].piece"
+             ".invulnerable)(" + with_flag % 'moved_last_turn' + "[0])"
+             " and self._armed_bishop_reaches(next_player, row, col, "
              + with_flag % 'moved_last_turn' + "[0], " + queens + "))\n"),
+            ("piece.moved_by_queen,",
+             "piece.moved_by_queen and self._has_turn(row, col),"),
+            ("self._effective_boulder_last_square(", "self._no_return_square("),
+            ("state.append(('invulnerable', tuple(",
+             "state.append(('invulnerable', (lambda found: tuple(q for q in found "
+             "if self._invulnerability_matters(next_player, *q, " + queens
+             + ", " + with_flag % 'reactive_armed' + ")))("),
             ("self.boulder.cooldown, self.boulder.last_square))",
              "self.boulder.cooldown, self.boulder.last_square, "
              "next_player == 'white' and self.turn_number == 0))")):
@@ -3908,8 +3917,8 @@ def test_the_state_hash_is_built_in_one_pass():
         'unarmed', 'armed_bishops.append((len(state), row, col))', 'pass')
     # Lists the invulnerable squares column by column.
     by_column = mutant(
-        'by_column', "tuple(invulnerable_squares)",
-        "tuple(sorted(invulnerable_squares, key=lambda rc: rc[::-1]))")
+        'by_column', "for row, col in invulnerable\n",
+        "for row, col in sorted(invulnerable, key=lambda rc: rc[::-1])\n")
     reference = [replay(old_hash)(case) for case in cases]
     for name, wrong in (('unarmed', unarmed), ('by_column', by_column)):
         assert [replay(wrong)(case) for case in cases] != reference, (

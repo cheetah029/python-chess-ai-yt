@@ -98,6 +98,8 @@ PATHS = {
 # trace changes only in the name of that first state (`first` for `yes`):
 # in the repetition counts, and in the feature columns that count this
 # name. Moves, endings and goals are the same.
+# #667 re-recorded forms, nodes and edges (trace unchanged): two states
+# are the same when they are functionally equivalent (803 statements).
 # #579 re-recorded nim, corridor and tictactoe: their descriptions gained
 # the missing goal values (every role has one at every end), so forms,
 # nodes, edges and rules change by design. The old descriptions
@@ -108,8 +110,8 @@ PATHS = {
 # is now stated), and tic-tac-toe's differ only in the goals of its two
 # full-board draws, 0/0 before and 50/50 now: the fix itself.
 BEFORE = {
-    'royal': {'forms': 'ad52b23293e38f37', 'nodes': '2e680a1d6bcdd2ad',
-              'edges': '0a9c793280e6b037', 'trace': 'affadda22bb612fc',
+    'royal': {'forms': '099ac2863fb82afe', 'nodes': 'e84b02fca6d89591',
+              'edges': 'b09a2dcd9e539a4d', 'trace': 'affadda22bb612fc',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',
