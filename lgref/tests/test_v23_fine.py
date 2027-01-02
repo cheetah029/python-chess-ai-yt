@@ -159,3 +159,52 @@ def test_the_ways_to_lose_stay_apart_when_written_out():
 def test_where_a_rider_lands_is_the_move_itself():
     forms = rewritten('light_cycles_3p', 'unfold_cases')
     assert holds(forms, 'next(wall(X,Y)) :- true(wall(X,Y))', 'next(wall(X,Y)) :- target(')
+
+
+QUEENS = ('alive(P, K) :- true(cell(F, P, K))\nroyal(P) :- true(cell(F, P, queen)) & true(mark(F))\n'
+          'lost(P) :- role(P) & ~royal(P)\nlost(P) :- role(P) & ~alive(P, queen)\n')
+
+
+@pytest.mark.parametrize('text, a, b, answer', [
+    (QUEENS, 2, 3, True),                       # no queen at all: then no royal queen
+    (QUEENS, 3, 2, False),                      # no royal queen: another queen may live
+    ('x(A) :- true(f(A))\nx(A) :- true(g(A))\ny(A) :- true(f(A))\nw(A) :- x(A)\nw(A) :- y(A)', 3, 4, True),
+    ('x(A) :- true(f(A))\nx(A) :- true(g(A))\ny(A) :- true(f(A))\nw(A) :- x(A)\nw(A) :- y(A)', 4, 3, False),
+    ('p(A) :- true(f(A, B)) & true(g(B))\nq(A) :- p(A)\nq(A) :- true(f(A, C)) & true(g(C))', 1, 2, True),
+    ('p(A) :- true(f(A, B)) & true(g(B))\nq(A) :- p(A)\nq(A) :- true(f(A, C)) & true(g(D))', 1, 2, False),       # two things, not one
+    ('a(P) :- true(f(P, X))\nq(P) :- ~true(f(P, one)) & role(P)\nq(P) :- ~a(P) & role(P)', 1, 2, True),
+    ('a(P) :- true(f(P, X))\nq(P) :- ~true(f(P, one)) & role(P)\nq(P) :- ~a(P) & role(P)', 2, 1, False),
+    ('p(B) :- true(f(B))\nw(A) :- true(c(A)) & p(B) & true(g(B))\nw(A) :- true(c(A)) & true(f(C)) & true(g(D))', 1, 2, False),   # one thing is both
+    ('e(1, 2)\ne(2, 3)\nl(W) :- e(A, B) & true(c(A, 1, W)) & true(c(B, 2, W))\nl(W) :- e(A, B) & true(c(A, 2, W)) & true(c(B, 1, W))', 2, 3, False),
+])
+def test_what_follows_through_definitions(text, a, b, answer):
+    """Whether rule `b` only repeats rule `a`. The last one is the two diagonals, which a first draft mixed up."""
+    forms = parse_infix(text)
+    assert v23_fine.Follows(forms).repeats(forms[a], forms[b]) is answer
+
+
+def test_what_follows_is_true_in_every_small_position():
+    """Random little descriptions: where `repeats` says yes, no position makes `b` hold without `a`."""
+    rng, yes = random.Random(5), 0
+    atoms = ['true(f(A))', 'true(g(A))', 'true(h(A, B))', '~true(f(A))', '~true(h(A, A))', 'p(A)', 'q(A)', '~p(A)', '~q(A)', 'true(h(B, A)) & true(g(B))']
+    from ggp.game import GGPGame
+    for _ in range(400):
+        pick = lambda pool: ' & '.join(['s(A)'] + rng.sample(pool, rng.randint(1, 2)))
+        base = [t for t in atoms if 'p(' not in t and 'q(' not in t]
+        names = ['p(A) :- ' + pick(base) for _i in range(rng.randint(1, 2))] + ['q(A) :- ' + pick(base + ['p(A)', '~p(A)']) for _i in range(rng.randint(1, 2))]
+        lines = ['s(1)', 's(2)'] + names
+        a, b = 'w(A) :- ' + pick(atoms), 'w(A) :- ' + pick(atoms)
+        forms = parse_infix('\n'.join(lines + [a, b]))
+        if not v23_fine.Follows(forms).repeats(forms[-2], forms[-1]):
+            continue
+        yes += 1
+        facts = ['f(1)', 'f(2)', 'g(1)', 'g(2)', 'h(1, 1)', 'h(1, 2)', 'h(2, 1)', 'h(2, 2)']
+        rules = lines + [a.replace('w(A)', 'legal(r, a(A))'), b.replace('w(A)', 'legal(r, b(A))')]
+        text = '\n'.join(['role(r)', 'terminal :- never', 'goal(r, 0)', 'next(f(1))', 'legal(r, wait)'] + rules)
+        game = GGPGame(text)
+        for bits in range(256):
+            game.state = frozenset(parse_infix(x)[0] for i, x in enumerate(facts) if bits >> i & 1)
+            moves = {str(m) for m in game.legal_moves('r')}
+            for n in '12':
+                assert str(('b', n)) not in moves or str(('a', n)) in moves, (lines, a, b, bits)
+    assert yes >= 20, yes

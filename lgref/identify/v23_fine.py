@@ -458,6 +458,111 @@ def covers(a,b):
     return m is not None and rest(0,m)
 
 
+def _bind(x,y,m):
+    """`m` with the variables of `x` bound so that x is y, or None; the variables of `y` are left as they are."""
+    if _var(x): return (m if m[x]==y else None) if x in m else {**m,x:y}
+    if isinstance(x,str) or isinstance(y,str): return m if x==y else None
+    if len(x)!=len(y): return None
+    for p,q in zip(x,y):
+        if (m:=_bind(p,q,m)) is None: return None
+    return m
+
+
+def _unknown(x): return isinstance(x,str) and x.startswith('!')
+
+
+def _still(x):
+    """`x` with its variables as unknown but fixed things, so that they are never mixed up with a variable whose value is still sought."""
+    return tuple(map(_still,x)) if isinstance(x,tuple) else '!'+x if _var(x) else x
+
+
+def _meet(head,call):
+    """The values under which a rule with this head may give `call`, which holds unknown things; None if it never does."""
+    m={}
+    for p,q in zip(head,call):
+        if _var(p):
+            if p in m and m[p]!=q and not(_unknown(m[p]) or _unknown(q) or isinstance(q,tuple)): return None
+            m.setdefault(p,q)
+        elif isinstance(p,str) and isinstance(q,str):
+            if p!=q and not _unknown(q): return None
+        elif isinstance(p,tuple) and isinstance(q,str) and not _unknown(q): return None
+    return m
+
+
+class Follows(object):
+    """Whether a condition follows from others through the definitions: no living queen, so no living royal queen. Names that are told through
+    themselves are not looked into. It may miss what follows; what it says does follow."""
+
+    def __init__(self,forms):
+        self.defs=collections.defaultdict(list); self.k=0
+        for f in forms:
+            h=f[1] if f[0]=='<=' else f; self.defs[h if isinstance(h,str) else h[0]].append((h,f[2:] if f[0]=='<=' else ()))
+        calls={n:{c for _h,b in d for t in b for c,_no in lit(t)} for n,d in self.defs.items()}
+        def loops(n):
+            seen,todo=set(),[n]
+            while todo:
+                for c in calls.get(todo.pop(),()):
+                    if c==n: return True
+                    if c not in seen: seen.add(c); todo.append(c)
+            return False
+        self.says={}                                                          # {name: what some rule of it asks, through definitions}
+        for n in self.defs:
+            seen,todo=set(),[n]
+            while todo:
+                for c in calls.get(todo.pop(),()):
+                    if c not in seen: seen.add(c); todo.append(c)
+            self.says[n]=seen
+        self.open={n for n in self.defs if n not in('legal','next','init','goal','terminal','sees','role') and not loops(n)}
+
+    def fresh(self,x):
+        self.k+=1; k=self.k
+        go=lambda y: tuple(map(go,y)) if isinstance(y,tuple) else '%s_w%d'%(y,k) if _var(y) else y
+        return go(x)
+
+    def given(self,have,want,m,seen=frozenset()):
+        """The ways (values of the variables in `want`) in which all of `want` follow from the conditions `have`, which hold no variables."""
+        if not want: yield m; return
+        for n in self.one(have,want[0],m,seen): yield from self.given(have,want[1:],n,seen)
+
+    def holds(self,have,want,seen): return next(self.given(have,want,{},seen),None) is not None
+
+    def one(self,have,y,m,seen):
+        for t in have:
+            if (n:=_bind(y,t,m)) is not None: yield n
+        y=_put(y,m)
+        if isinstance(y,str) or y[0] in('or','and','distinct') or _variables(y,set()): return      # a value still sought: only as it is written
+        if y[0]=='not':                                                       # ~z follows from ~w where w follows from z
+            if any(isinstance(t,tuple) and t[0]=='not' and isinstance(t[1],tuple) and self.holds([y[1]],[t[1]],seen) for t in have): yield m; return
+        if y[0] in self.open:                            # by one of its own rules
+            for d in self.defs[y[0]]:
+                head,rest=self.fresh(d)
+                if (n:=_bind(head,y,{})) is not None and self.holds(have,[_put(t,n) for t in rest],seen): yield m; return
+        want={lit(y)[0][0]}|self.says.get(y[0],set())
+        for t in have:                                                        # or from every rule of a name that holds: open the first that may
+            if isinstance(t,tuple) and t[0] in self.open and t not in seen and want&self.says[t[0]]:      # help; the others follow in turn
+                ways=[]
+                for d in self.defs[t[0]]:
+                    head,rest=self.fresh(d)
+                    if (n:=_meet(head,t)) is not None: ways.append([_still(_put(x,n)) for x in rest])
+                if ways and all(self.holds(have+w,[y],seen|{t}) for w in ways): yield m
+                return
+
+    def repeats(self,a,b):
+        """Whether the rule `b` says nothing that `a` does not, through the definitions."""
+        if a[0]!='<=' or b[0]!='<=': return False
+        b=_still(b); m=_bind(a[1],b[1],{})
+        if m is None: return False
+        sure=lambda t: isinstance(t,tuple) and t[0]!='not' and t[0] not in self.open           # found only as it is written, or behind a name
+        there={(c,no) for t in b[2:] for c,no in lit(t)}; behind={x for c,_no in there for x in self.says.get(c,())}
+        if any(sure(t) and (lit(t)[0] not in there) and lit(t)[0][0] not in behind for t in a[2:]): return False
+        return next(self.given(list(b[2:]),sorted(a[2:],key=lambda t:not sure(t)),m),None) is not None
+
+
+def _put(x,m):
+    if isinstance(x,tuple): return tuple(_put(y,m) for y in x)
+    return m.get(x,x)
+
+
 def plain_logic(forms):
     """(`forms` without what is said twice, {position of a statement left out: position of the one it repeats, or None}), by logic alone (the user,
     2027-01-01: a redundant condition never makes a group). Left out: a condition written twice, one that always holds, a rule that can never
@@ -502,7 +607,14 @@ def plain_logic(forms):
                         a,b=set(forms[i][2:]),set(forms[k][2:]); x,y=a-b,b-a
                         if len(x)==len(y)==1 and deny(next(iter(x)))==next(iter(y)) and not _variables(next(iter(x)),set()):
                             forms[k]=forms[k][:2]+tuple(t for t in forms[k][2:] if t not in y); gone[i]=k
-        if (forms,gone)==before: return forms,gone
+        if (forms,gone)==before:                                              # nothing left to see at a glance: what follows through definitions
+            knows=Follows([forms[i] for i in alive()])
+            for name,q in defs.items():
+                q=[i for i in q if i not in gone and forms[i][0]=='<=']
+                for i in q:
+                    for k in q:
+                        if i!=k and i not in gone and k not in gone and knows.repeats(forms[k],forms[i]) and not knows.repeats(forms[i],forms[k]): gone[i]=k
+            if (forms,gone)==before: return forms,gone
 
 
 def show(grouping,now,setup):
