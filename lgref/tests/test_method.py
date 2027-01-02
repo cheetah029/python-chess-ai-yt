@@ -3708,26 +3708,39 @@ def test_the_threat_key_survives_an_undo():
 
 
 def _with_the_rule_of_664(text):
-    """An old `board.py` whose `get_state_hash` decides the moved flag by
-    the rule of #664. Until then a queen, a knight or an armed bishop
-    that had nothing to do with the flag was enough; the two tests below
-    are about HOW the board is walked, so the old walk is given the new
-    rule, asked from fresh scans of the board."""
+    """An old `board.py` whose `get_state_hash` decides the two flags of
+    the last move by the rules of #664 and #666, and knows White's first
+    turn. The two tests below are about HOW the board is walked, so the
+    old walk is given the new rules, asked from fresh scans of the board."""
     import re
+    squares = "for r in range(ROWS) for c in range(COLS) "
+    queens = ("{colour: [(r, c) " + squares
+              + "if isinstance(self.squares[r][c].piece, Queen) "
+              "and self.squares[r][c].piece.color == colour "
+              "and not self.squares[r][c].piece.is_transformed] "
+              "for colour in ('white', 'black')}")
+    with_flag = ("[(r, c) " + squares
+                 + "if self.squares[r][c].piece is not None "
+                 "and self.squares[r][c].piece.%s]")
     text, count = re.subn(
         r"\(any_reactive_armed\s+or self\._enemy_base_queen_has_los_to\("
         r"\s*enemy_of_moved, row, col\)\s+or "
         r"self\._enemy_knight_at_chebyshev_1\(\s*enemy_of_moved, row, col\)\)",
-        "self._moved_flag_matters(next_player, row, col, {colour: ["
-        "(r, c) for r in range(ROWS) for c in range(COLS) "
-        "if isinstance(self.squares[r][c].piece, Queen) "
-        "and self.squares[r][c].piece.color == colour "
-        "and not self.squares[r][c].piece.is_transformed] "
-        "for colour in ('white', 'black')}, ["
-        "(r, c) for r in range(ROWS) for c in range(COLS) "
-        "if self.squares[r][c].piece is not None "
-        "and self.squares[r][c].piece.reactive_armed])", text)
+        lambda _m: "self._moved_flag_matters(next_player, row, col, "
+        + queens + ", " + with_flag % 'reactive_armed' + ")", text)
     assert count == 1
+    for old, new in (
+            ("reactive_armed = piece.reactive_armed\n",
+             "reactive_armed = bool(piece.reactive_armed and "
+             + with_flag % 'moved_last_turn'
+             + " and self._armed_bishop_captures(next_player, row, col, "
+             + with_flag % 'moved_last_turn' + "[0], " + queens + "))\n"),
+            ("self.boulder.cooldown, self.boulder.last_square))",
+             "self.boulder.cooldown, self.boulder.last_square, "
+             "next_player == 'white' and self.turn_number == 0))")):
+        where = text.index('def get_state_hash')
+        assert text.count(old, where) == 1, old
+        text = text[:where] + text[where:].replace(old, new)
     return text
 
 
@@ -3891,7 +3904,8 @@ def test_the_state_hash_is_built_in_one_pass():
     # THE TEST BITES: each shortcut, done wrong, changes the record.
     # Forgets the arming, so a moved piece is pinned only by the queen
     # and knight checks.
-    unarmed = mutant('unarmed', 'armed_bishops.append((row, col))', 'pass')
+    unarmed = mutant(
+        'unarmed', 'armed_bishops.append((len(state), row, col))', 'pass')
     # Lists the invulnerable squares column by column.
     by_column = mutant(
         'by_column', "tuple(invulnerable_squares)",
@@ -5640,7 +5654,8 @@ def test_the_state_hash_notes_the_queens_in_its_walk():
 
     # THE TEST BITES: the mover's own queens asked, and the flag set in
     # the field before it.
-    own = mutant('own_queens', 'self._moved_flag_matters(next_player,',
+    own = mutant('own_queens', 'self._moved_flag_matters(\n'
+                 '                next_player,',
                  "self._moved_flag_matters({'white': 'black', 'black': "
                  "'white'}[next_player],")
     field = mutant('wrong_field',

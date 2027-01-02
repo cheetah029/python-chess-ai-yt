@@ -210,11 +210,16 @@ A neutral piece, not present in standard chess.
   jump-capture it, OR an armed bishop can capture it; that knight or
   bishop is theirs and not frozen, or one their queen can manipulate)
   and
-  `reactive_armed` (bishops/queens-as-bishop only: BEGIN-time clear
+  `reactive_armed` (bishops/queens-as-bishop only, and only if that
+  bishop can capture the moved piece in this turn, #666: BEGIN-time clear
   diagonal LoS to the move's initial square — a mover landing on the
   bishop's line does not disarm it); boulder state (position +
   cooldown + no-return memory, the memory included only when it
-  actually restricts a legal boulder move); and whose turn it is.
+  actually restricts a legal boulder move); and whose turn it is, with
+  White's first turn a state of its own (no boulder move then, #666).
+- **The user's rule (2027-01-01):** same pieces with the same properties
+  on the same squares; any difference in the legal turns is a different
+  state, but equal legal turns need not be the same state.
 - **State hash does NOT include**: the literal `last_move` coordinates
   (they exist only for the UI highlight — every rule consequence
   lives in the first-class flags; same flags ⇒ same legal moves ⇒

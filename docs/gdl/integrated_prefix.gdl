@@ -758,7 +758,7 @@
 (<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
 
 ; ---- is_armed_in ----
-(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
+(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)) (not (holds ?s (invulnerable ?tf ?tr))) (may_act_in ?s ?f ?r))
 
 ; ---- moved_in ----
 (<= (moved_in ?s ?f ?r yes) (holds ?s (spatial_move_last_turn ?f ?r)) (moved_consulted_in ?s ?f ?r))
@@ -819,8 +819,12 @@
 (<= (rank_in ?s ?r (row ?a ?b ?c ?d ?e ?f ?g ?h)) (square_in ?s a ?r ?a) (square_in ?s b ?r ?b) (square_in ?s c ?r ?c) (square_in ?s d ?r ?d) (square_in ?s e ?r ?e) (square_in ?s f ?r ?f) (square_in ?s g ?r ?g) (square_in ?s h ?r ?h))
 
 ; ---- intersection_in ----
-(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)))
+(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)) (not (first_turn_in ?s)))
+(<= (intersection_in ?s first) (holds ?s (boulder_at intersection)) (first_turn_in ?s))
 (<= (intersection_in ?s no) (not (holds ?s (boulder_at intersection))))
+
+; ---- first_turn_in ----
+(<= (first_turn_in ?s) (holds ?s (turn_number 1)) (holds ?s (control white)))
 
 ; ---- state_id ----
 (<= (state_id ?s (id ?r1 ?r2 ?r3 ?r4 ?r5 ?r6 ?r7 ?r8 ?mover ?centre)) (rank_in ?s 1 ?r1) (rank_in ?s 2 ?r2) (rank_in ?s 3 ?r3) (rank_in ?s 4 ?r4) (rank_in ?s 5 ?r5) (rank_in ?s 6 ?r6) (rank_in ?s 7 ?r7) (rank_in ?s 8 ?r8) (holds ?s (control ?mover)) (intersection_in ?s ?centre))

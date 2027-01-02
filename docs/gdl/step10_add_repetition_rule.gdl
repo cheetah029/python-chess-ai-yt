@@ -101,7 +101,13 @@
 
 (<= (armed_in ?s ?f ?r yes) (is_armed_in ?s ?f ?r))
 (<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
-(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
+; A bishop's arming counts only if it can capture the moved piece in this
+; turn (#666): the piece is not invulnerable, and the player to move may
+; use the bishop.
+(<= (is_armed_in ?s ?f ?r)
+    (holds ?s (reactive_armed ?f ?r ?tf ?tr))
+    (not (holds ?s (invulnerable ?tf ?tr)))
+    (may_act_in ?s ?f ?r))
 
 ; The moved-last-turn flag counts only where it changes a legal turn of
 ; the player to move (#664): their base-form queen could otherwise
@@ -204,7 +210,15 @@
     (square_in ?s e ?r ?e) (square_in ?s f ?r ?f)
     (square_in ?s g ?r ?g) (square_in ?s h ?r ?h))
 
-(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)))
+; On White's first turn the boulder may not be moved; when the same pieces
+; stand there again it may, so that is another state (#666).
+(<= (intersection_in ?s yes)
+    (holds ?s (boulder_at intersection))
+    (not (first_turn_in ?s)))
+(<= (intersection_in ?s first)
+    (holds ?s (boulder_at intersection))
+    (first_turn_in ?s))
+(<= (first_turn_in ?s) (holds ?s (turn_number 1)) (holds ?s (control white)))
 (<= (intersection_in ?s no) (not (holds ?s (boulder_at intersection))))
 
 (<= (state_id ?s (id ?r1 ?r2 ?r3 ?r4 ?r5 ?r6 ?r7 ?r8 ?mover ?centre))

@@ -1,4 +1,5 @@
-"""`moved_last_turn` is part of the position exactly when it changes a legal turn (#664).
+"""`moved_last_turn` is part of the position exactly when it changes a legal turn (#664), and whenever the legal turns of
+the same pieces differ, so do their states (#666).
 
 RULEBOOK.md, Repetition Rule: a board state is what decides the legal turns. So for a position and the player to move,
 
@@ -139,10 +140,98 @@ def test_the_gdl_gives_the_same_answer():
         counts = board.get_state_hash(player) != without
         facts = board_to_gdl_facts(board, player, 10)
         (_name, file, rank), = [f for f in facts if f[0] == 'spatial_move_last_turn']
-        answer = game._ask(game._model(frozenset(facts)), ('moved_in', 'now', file, rank, 'yes'))
+        model = game._model(frozenset(facts))
+        answer = game._ask(model, ('moved_in', 'now', file, rank, 'yes'))
         assert bool(answer) == counts, seed
         seen[counts] += 1
-    assert min(seen[True], seen[False]) >= 200, seen
+        # each armed bishop: the last field of its square's entry in the hash
+        for entry in board.get_state_hash(player):
+            if isinstance(entry[0], int) and board.squares[entry[0]][entry[1]].piece.reactive_armed:
+                where = ('abcdefgh'[entry[1]], str(8 - entry[0]))
+                assert bool(game._ask(model, ('armed_in', 'now', *where, 'yes'))) == entry[10], seed
+                seen['armed', entry[10]] += 1
+    assert min(seen[True], seen[False], seen['armed', True], seen['armed', False]) >= 100, seen
+
+
+def _marks(board, rng, player):
+    """Other marks on the same pieces, as the rules allow them."""
+    pieces = [sq.piece for line in board.squares for sq in line if sq.piece is not None]
+    for piece in pieces:
+        piece.invulnerable = piece.moved_by_queen = piece.reactive_armed = piece.moved_last_turn = False
+    moved = rng.choice([p for p in pieces if p.color != 'none'] + [None])
+    if moved is not None:
+        moved.moved_last_turn = True
+        moved.invulnerable = isinstance(moved, Knight) and rng.random() < .4
+        moved.moved_by_queen = moved.color == player
+    for piece in pieces:
+        if piece is moved or piece.color == 'none':
+            continue
+        if moved is not None and isinstance(piece, Bishop) and piece.color != moved.color:
+            piece.reactive_armed = rng.random() < .5
+        if piece.color == player and not isinstance(piece, (King, Queen)):
+            piece.moved_by_queen = rng.random() < .3
+
+
+def test_two_states_with_other_legal_turns_are_never_the_same():
+    """The user's rule (2027-01-01): any difference in the legal turns is another state."""
+    seen = collections.Counter()
+    for seed in range(1200):
+        rng = random.Random(seed)
+        engine, _moved = _random_position(rng)
+        turns_of = {}
+        for _ in range(8):
+            _marks(engine.board, rng, engine.current_player)
+            turns = _turns(engine)
+            state = engine.board.get_state_hash(engine.current_player)
+            if state in turns_of:
+                seen['same state again'] += 1
+                assert turns_of[state] == turns, seed
+            elif turns in turns_of.values():
+                seen['another state, the same turns'] += 1          # allowed: a mark that changes nothing now
+            else:
+                seen['another state, other turns'] += 1
+            turns_of.setdefault(state, turns)
+    assert len(seen) == 3 and min(seen.values()) >= 50, seen
+
+
+def _out_and_back(engine):
+    """Both sides move a knight out and back: the starting position again, White to move."""
+    for start, end in (((7, 3), (5, 3)), ((0, 4), (2, 4)), ((5, 3), (7, 3)), ((2, 4), (0, 4))):
+        engine.execute_turn(next(t for t in engine.get_all_legal_turns()
+                                 if t.turn_type == 'move' and t.from_sq == start and t.to_sq == end))
+
+
+def test_the_first_turn_is_a_state_of_its_own():
+    """White may not move the boulder on the first turn, and may when the same pieces stand there again."""
+    engine = GameEngine(max_turns=10 ** 9)
+    first, turns = engine.board.get_state_hash('white'), _turns(engine)
+    _out_and_back(engine)
+    second = engine.board.get_state_hash('white')
+    assert any(t[0] == 'boulder' for t in _turns(engine)) and not any(t[0] == 'boulder' for t in turns)
+    assert first != second
+    assert engine.board.state_history[second] == 1
+    _out_and_back(engine)
+    assert engine.board.get_state_hash('white') == second and engine.board.state_history[second] == 2
+
+
+def test_an_armed_bishop_that_cannot_capture_is_not_marked():
+    def position(armed, **change):
+        pieces = _with_kings({(4, 4): Pawn('white'), (2, 0): Bishop('black')})
+        pieces[2, 0].reactive_armed = armed
+        pieces[2, 0].moved_by_queen = change.get('frozen', False)
+        pieces[4, 4].moved_last_turn = True
+        pieces[4, 4].invulnerable = change.get('invulnerable', False)
+        if change.get('queen'):
+            pieces[6, 0] = Queen('white')
+        return pieces
+
+    def differ(player, **change):
+        a, b = (_engine(player, position(armed, **change)).board.get_state_hash(player) for armed in (True, False))
+        return a != b
+
+    assert differ('black')
+    assert not differ('black', frozen=True) and not differ('black', invulnerable=True)
+    assert not differ('white') and differ('white', queen=True)          # White's own pawn, taken with Black's bishop
 
 
 def test_hash_and_legal_turns_agree_in_random_games():

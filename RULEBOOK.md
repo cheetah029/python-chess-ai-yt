@@ -149,6 +149,8 @@ A player may not make a turn that would cause a board state to appear **for the 
 
 A **board state** captures all information that determines the legal-move set at the current position, EXCEPT for the state-history counts of the repetition rule itself and the distance counts of the tiny endgame rule (both are game-level tracking, not properties of the current position).
 
+**Any difference in the legal turns is a different state.** The reverse does not hold: two states can allow the same turns and still differ, because a piece stands elsewhere or has another property (invulnerable, frozen, its queen form).
+
 The state includes:
 
 - Piece positions, types, and colors.
@@ -162,9 +164,9 @@ The state includes:
     - a reactive-armed bishop can capture it (the piece is not invulnerable).
 
     The capturing knight or bishop (or a queen in that form) must be one the player to move can use: their own and not frozen, or one their queen can manipulate. In every other case it makes no difference that the piece just moved, and the state is the same as if it had not.
-  - **Reactive-armed** (bishops and queens-as-bishop only) — true for a bishop IF it is enemy of the piece that moved on the immediately preceding turn AND had unblocked diagonal line-of-sight to that move's INITIAL square **at the moment the move began** (matching the reactive-capture rule's "begins its move on a square within the bishop's diagonal line-of-sight" — a mover that lands on the bishop's line does not disarm it).
+  - **Reactive-armed** (bishops and queens-as-bishop only) — true for a bishop IF it can capture the piece that just moved in this turn (the piece is not invulnerable; the bishop is the player's own and not frozen, or one their queen can manipulate): it is an enemy of that piece AND had unblocked diagonal line-of-sight to the move's INITIAL square **at the moment the move began** (matching the reactive-capture rule's "begins its move on a square within the bishop's diagonal line-of-sight" — a mover that lands on the bishop's line does not disarm it).
 - **Boulder state:** position, cooldown, and no-return memory. The no-return memory is part of the state ONLY when it would restrict the boulder's legal moves — i.e., the boulder is not on cooldown, the memory square is adjacent to the boulder, and that square is empty.
-- **Whose turn it is.**
+- **Whose turn it is**, and whether it is **White's first turn** (White may not move the boulder then; if the starting position comes back later, it is another state, because now White may).
 
 Two positions with identical fields above produce identical legal-move sets and are considered the same state, regardless of the move history that led to them.
 

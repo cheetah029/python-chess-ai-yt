@@ -498,7 +498,7 @@ Concretely, a board state includes:
   * **manipulation freeze** (`moved_by_queen`, Restriction 1) — a frozen piece cannot make a spatial move on its next turn
   * **invulnerability** — a piece marked invulnerable cannot be captured this turn; this filters opposing captures and so materially changes the legal-move set
   * **moved-last-turn flag** (derived) — True iff this piece moved on the immediately preceding turn AND that changes a legal turn of the player to move: their base-form queen sees it and could otherwise manipulate it (an enemy piece other than a king or a base-form queen; Restriction 2 blocks it now), OR a knight can jump-capture it (an empty landing square, the piece not invulnerable), OR a reactive-armed bishop can capture it (the piece not invulnerable). The capturing knight or bishop is the player's own and not frozen, or one their queen can manipulate (the double manipulation). False otherwise, since the legal-move set is then identical to that of a non-moved piece. *(Narrowed 2027-01-01, #664. Before, a queen seeing ANY piece that had moved, ANY enemy knight next to it, and ANY armed bishop were enough, which told apart positions with the same legal turns and let repetitions add up too slowly. One case is still counted although it changes nothing: a piece the queen could manipulate that has nowhere to go.)*
-  * **reactive-armed flag** (derived, bishops/queen-as-bishop only) — True iff this bishop is enemy of the piece that moved on the immediately preceding turn AND has unblocked diagonal LoS to that move's INITIAL square. Bishop reactive capture is "armed" at this bishop. False for non-bishops, and for bishops not satisfying both conditions.
+  * **reactive-armed flag** (derived, bishops/queen-as-bishop only) — True iff this bishop is enemy of the piece that moved on the immediately preceding turn, had unblocked diagonal LoS to that move's INITIAL square when the move began, AND can capture that piece in this turn (the piece is not invulnerable; the bishop is the player's own and not frozen, or one their queen can manipulate; #666, 2027-01-01). False for non-bishops, and for bishops not satisfying both conditions.
 
 * boulder state: its position, **cooldown**, and **conditionally-included no-return memory**.
 
@@ -514,7 +514,9 @@ Concretely, a board state includes:
 
   In all other cases (cooldown blocking all moves; non-adjacent last_square; pawn or non-pawn at last_square), two states differing only in the no-return memory produce the same set of boulder legal moves and the same overall legal-move set, so they hash IDENTICALLY. Including the literal last_square in those cases would spuriously distinguish positions that are actually the same.
 
-* whose turn it is
+* whose turn it is, and whether it is White's first turn, on which White may not move the boulder (#666: if the starting position comes back later it is another state, because White may move the boulder then)
+
+**Any difference in the legal turns is a different state** (the user, 2027-01-01). The reverse does not hold: piece properties such as invulnerability, the freeze and the queen form always count, also when the legal turns are the same.
 
 What is NOT part of the board state for repetition purposes:
 
