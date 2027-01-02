@@ -314,10 +314,32 @@ def read_inside(forms):
 
 def read_in(nodes,groups):
     """`finer` on the rules as `read_inside` gives them; each name read inside goes with its rule."""
-    read,inside=read_inside([n.raw for n in nodes])
+    view,aside=v.understood([n.raw for n in nodes],[n.node_id for n in nodes]); aside=set(aside)        # `after(F, P, M)` and names for `true` and `does`
+    said={n.node_id:n.raw for n in view}; mine=[n for n in nodes if n.node_id not in aside]
+    now=_read_in(mine,[said.get(n.node_id,n.raw) for n in mine],[frozenset(i for i in g if i not in aside) for g in groups])
+    now,left=[set(g) for g in now],[n for n in nodes if n.node_id in aside]
+    callers=collections.defaultdict(set)
+    for n in nodes:
+        for t in body(n):
+            for c,_no in lit(t): callers[c].add(n.node_id)
+    while left:                                                          # a name goes with the one rule or group that uses it
+        todo=[]
+        for n in left:
+            h=_head_name(n.raw); users=callers[h]-{n.node_id}; home=[g for g in now if g&users]
+            if not users<=set().union(*now,set()) : todo.append(n); continue
+            if len(home)==1: home[0].add(n.node_id)
+            else: todo.append(n)
+        if len(todo)==len(left): break
+        left=todo
+    rest=[q for q in (frozenset(n.node_id for n in left if n.node_id in g) for g in groups) if q]
+    return [frozenset(g) for g in now]+list(dict.fromkeys(rest))
+
+
+def _read_in(nodes,forms,groups):
+    read,inside=read_inside(forms)
     kept=[i for i in range(len(nodes)) if i not in inside]; view=v.ranked_nodes([read[i] for i in kept])
     to={nodes[i].node_id:x.node_id for i,x in zip(kept,view)}; back={b:a for a,b in to.items()}
-    if len(back)<len(to): return finer(nodes,groups)                    # two rules read alike: leave them as written
+    if len(back)<len(to): return [g for g in groups if g]                    # two rules read alike: leave them as written
     now=finer(view,[q for q in (frozenset(to[i] for i in g if i in to) for g in groups) if q])
     now=[{back[i] for i in g} for g in now]; where={i:g for g in now for i in g}
     for i in inside:
