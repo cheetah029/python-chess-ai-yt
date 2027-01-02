@@ -142,6 +142,17 @@ def finer(nodes,groups,steps=STEPS):
         K=collections.defaultdict(set)                                # a constant that names one kind of move: {constant: statements that allow it}
         for k,q in kinds.items():
             for _i,c in k[1]: K[c]|={n.node_id for n in q}
+        def read_by_move(h,moves_):
+            """something about one of these moves reads the table `h`, itself or through definitions"""
+            seen,todo={h},[h]
+            while todo:
+                c=todo.pop()
+                for n in nodes:
+                    if any(x==c for t in body(n) for x,_no in lit(t)):
+                        m=[key(a)[0] for a in asked_moves(n)]+([key(v._head(n)[2])[0]] if n.node_id in kind_of else [])
+                        if set(m)&moves_: return True
+                        if n.head_kind=='derived' and (x:=_head_name(n.raw)) not in seen: seen.add(x); todo.append(x)
+            return False
         placed={a for n in inits if isinstance(n.raw[1],tuple) for a in n.raw[1][1:] if isinstance(a,str)}-roles
         for h,q in defs.items():
             heads=[n.raw[1] if n.raw[0]=='<=' else n.raw for n in q]
@@ -152,7 +163,7 @@ def finer(nodes,groups,steps=STEPS):
                 val=[x[k] for x in heads]; consts=list(dict.fromkeys(c for c in val if not _var(c)))
                 if any(isinstance(c,tuple) or num(c) for c in val) or set(consts)<=roles or len(consts)<2: continue
                 ruled=any(n.raw[0]=='<=' for n in q)
-                if not ruled and not set(consts)<=set(K): continue
+                if not ruled and not (set(consts)<=set(K) and read_by_move(h,{k0[0] for k0 in kinds for _i,c in k0[1] if c in consts})): continue
                 # kinds of things that stand on the board, or kinds of moves; a direction or a name in a list of choices is neither
                 if len({c for c in consts if c in placed or c in K})<2: continue
                 by_c={c:frozenset(tuple(sorted({x for t in body(n) for x,_no in lit(t)})) for n,x0 in zip(q,val) if x0==c) for c in consts}
