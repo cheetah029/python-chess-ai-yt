@@ -38,6 +38,8 @@ One group is one rule that a player would recognise, that has one purpose, and w
 ## Helpers, tables and arithmetic
 
 16. If exactly one rule uses a helper, directly or through other such helpers, it belongs to that rule.
+    Not if it states a rule that a player would name, with a purpose of its own: "a mill pays one coin more", "bandits come in round 4" and "the drought" are each told by a definition
+    that one other rule reads. Each could be taken out of the game alone, so each is a rule (the aim above comes first).
 17. A definition that *is* the content of one rule belongs to that rule, also if another rule asks whether it holds: what counts as a line belongs to "a line wins", although
     the draw asks that there is no line. The other rule depends on it. Otherwise:
 18. If several rules use it, it is a group of its own. Helpers that are always used together by the same rules are one group.
