@@ -232,11 +232,13 @@ def finer(nodes,groups,steps=STEPS):
             parted.add(h)
     if 'C' in steps:
         told=[h for h,q in defs.items() if h not in parted and any(asked_moves(n) for n in q)]
-        direct={key(a)[0] for n in nodes if v.fluent(n) for a in asked_moves(n)}
+        direct=collections.defaultdict(set)                            # {fact: moves that change it directly}
+        for n in nodes:
+            if v.fluent(n): direct[v.fluent(n)]|={key(a)[0] for a in asked_moves(n)}
         for h in told:
             q=defs[h]; moves_={key(a)[0] for n in q for a in asked_moves(n)}
             eff={n.node_id for n in nodes if v.fluent(n) and any(c==h and not no for t in body(n) for c,no in lit(t))}
-            if eff and moves_<=direct and all(key(a)[0] in direct for n in q for a in asked_moves(n)):
+            if eff and moves_<=set().union(*(direct[v.fluent(by[i])] for i in eff)):
                 take(eff|{n.node_id for n in q})
     if 'E' in steps:
         def positive(n,deep=True):
@@ -248,16 +250,18 @@ def finer(nodes,groups,steps=STEPS):
                     if deep and len(defs.get(c,()))==1: out|=positive(defs[c][0])
             return out
         ground=lambda n:{(c,no) for t in body(n) if not _variables(t,set()) for c,no in lit(t) if c not in('distinct','role')}
+        # "the player to move cannot move": a denial about one player, where nothing else says why the game ends
+        denial=lambda n:{('~',c) for t in body(n) for c,no in lit(t) if no and (c in dyn or c.startswith('true:')) and c[5:] not in turn}
         T=[n for n in nodes if n.head_kind=='terminal']; L=[n for n in nodes if n.head_kind=='goal']
         part=[]
         for n in T:
-            a=positive(n) or {('~',c) for c,no in ground(n) if no}
+            a=positive(n) or {('~',c) for c,no in ground(n) if no} or denial(n)
             for q in part:
                 if q[0]&a: q[0].update(a); q[1].append(n); break
             else: part.append([set(a),[n]])
         rest=[]
         for n in L:
-            neg={('~',c) for c,no in ground(n) if no}; mine=positive(n)            # the ending that shares most of what it asks
+            neg={('~',c) for c,no in ground(n) if no}|denial(n); mine=positive(n)            # the ending that shares most of what it asks
             share=[(len(q[0]&mine),len(q[0]&neg)) for q in part]; best=max(share,default=(0,0))
             (part[share.index(best)][1] if best!=(0,0) and share.count(best)==1 else rest).append(n)
         def truth(n):
