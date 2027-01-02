@@ -232,13 +232,22 @@ def finer(nodes,groups,steps=STEPS):
             parted.add(h)
     if 'C' in steps:
         told=[h for h,q in defs.items() if h not in parted and any(asked_moves(n) for n in q)]
-        direct=collections.defaultdict(set)                            # {fact: moves that change it directly}
-        for n in nodes:
-            if v.fluent(n): direct[v.fluent(n)]|={key(a)[0] for a in asked_moves(n)}
+        def rests_on(n,h):
+            """whether a rule reads the name `h`, itself or through definitions; "unless `h`" makes `h` the special case, not what it rests on"""
+            seen,todo=set(),[n]
+            while todo:
+                for t in body(todo.pop()):
+                    for c,no in lit(t):
+                        if c==h and not no: return True
+                        if c==h: continue
+                        if c in defs and c not in seen: seen.add(c); todo+=defs[c]
+            return False
         for h in told:
+            # where all that a move does rests on `h`, such as the square it reaches, `h` is the move itself and no separate effect
+            direct={key(a)[0] for n in nodes if v.fluent(n) and asked_moves(n) and not rests_on(n,h) for a in asked_moves(n)}
             q=defs[h]; moves_={key(a)[0] for n in q for a in asked_moves(n)}
             eff={n.node_id for n in nodes if v.fluent(n) and any(c==h and not no for t in body(n) for c,no in lit(t))}
-            if eff and moves_<=set().union(*(direct[v.fluent(by[i])] for i in eff)):
+            if eff and moves_<=direct and all(key(a)[0] in direct for n in q for a in asked_moves(n)):
                 take(eff|{n.node_id for n in q})
     if 'E' in steps:
         def positive(n,deep=True):
