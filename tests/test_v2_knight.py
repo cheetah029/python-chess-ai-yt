@@ -1284,37 +1284,32 @@ def test_jump_capture_eligibility_treats_jumped_piece_uniformly():
 # Section: Repetition state hash includes invulnerability
 # -------------------------------------------------------------------------
 #
-# Per RULEBOOK.md (Repetition Rule), the board state used for
-# repetition detection includes the current per-piece invulnerability
-# status. Two positions that differ ONLY in which pieces are
-# invulnerable are NOT the same state — invulnerable pieces affect
-# which captures are legal next turn.
-#
-# The state hash deliberately does NOT include last-move history.
-# Repetition is a POSITIONAL rule: two positions with identical
-# pieces and identical invulnerability status count as the same
-# state for repetition purposes, regardless of the move sequences
-# that produced them.
+# Per RULEBOOK.md (Repetition Rule), two states are the same when they
+# are functionally equivalent (#667). An invulnerability ends with this
+# turn, so it counts only if it takes a capture away from the player to
+# move. `tests/test_moved_flag_exact.py` checks this on many positions.
 
-def test_state_hash_distinguishes_invulnerable_pieces():
-    """Two boards with identical piece positions but different
-    invulnerability flags must hash differently."""
-    b1 = _make_board_with_pieces(
+def _with_a_knight(invulnerable, black_rook):
+    board = _make_board_with_pieces(
         white_pieces=[(lambda: King('white'), 7, 7), (lambda: Knight('white'), 4, 4)],
-        black_pieces=[(lambda: King('black'), 0, 0)],
+        black_pieces=[(lambda: King('black'), 0, 0)]
+        + ([(lambda: Rook('black'), 4, 5)] if black_rook else []),
     )
-    b2 = _make_board_with_pieces(
-        white_pieces=[(lambda: King('white'), 7, 7), (lambda: Knight('white'), 4, 4)],
-        black_pieces=[(lambda: King('black'), 0, 0)],
-    )
-    # Set the white knight invulnerable on b2 only.
-    b2.squares[4][4].piece.invulnerable = True
-    h1 = b1.get_state_hash('white')
-    h2 = b2.get_state_hash('white')
-    assert h1 != h2, (
-        "State hash must differ when one board has an invulnerable "
-        "piece and the other does not"
-    )
+    board.squares[4][4].piece.invulnerable = invulnerable
+    return board
+
+
+def test_state_hash_distinguishes_invulnerable_pieces_that_could_be_captured():
+    """A black rook stands next to the knight and Black is to move."""
+    assert (_with_a_knight(True, True).get_state_hash('black')
+            != _with_a_knight(False, True).get_state_hash('black'))
+
+
+def test_state_hash_ignores_an_invulnerability_that_prevents_nothing():
+    """Nothing can reach the knight, or it is White's turn."""
+    for black_rook, player in ((False, 'black'), (True, 'white')):
+        assert (_with_a_knight(True, black_rook).get_state_hash(player)
+                == _with_a_knight(False, black_rook).get_state_hash(player))
 
 
 def test_state_hash_matches_when_invulnerability_state_is_identical():
