@@ -100,6 +100,7 @@ PATHS = {
 # name. Moves, endings and goals are the same.
 # #667 re-recorded forms, nodes and edges (trace unchanged): two states
 # are the same when they are functionally equivalent (803 statements).
+# #669 the same: a bishop has a move only if a free square is safe (812).
 # #579 re-recorded nim, corridor and tictactoe: their descriptions gained
 # the missing goal values (every role has one at every end), so forms,
 # nodes, edges and rules change by design. The old descriptions
@@ -113,8 +114,8 @@ PATHS = {
 # and rules of corridor: both descriptions became valid GDL. Both traces
 # are unchanged: the same play and the same features.
 BEFORE = {
-    'royal': {'forms': '9deed66c199b8828', 'nodes': '9bf6da03f301768c',
-              'edges': '785471a73b3f66f7', 'trace': 'affadda22bb612fc',
+    'royal': {'forms': '9866b65c97415c2f', 'nodes': 'cba88d86de7b2155',
+              'edges': '5154e21eac33b5ca', 'trace': 'affadda22bb612fc',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',
