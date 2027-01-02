@@ -1,27 +1,25 @@
-# Full-coverage reference variants for peg solitaire (Paper A development set,
-# batch 3, #578).
-# cell(X,Y,C): hole (X,Y) of the 33-hole cross, C peg or empty;
-# pegs(N) the number of pegs on the board.
-#
-# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
-# result, from the plain-words rules and the description only, under
-# the conventions of docs/paper-a/reference-coverage.md. One variant per
-# rule of the reference sheet (`setup` excluded), or a reason why not.
-# Convention PASS: a role left with no legal move by a removal passes.
-# Every probe state lists every fact.
 game: peg_solitaire
-author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; development game; 2027-01-01, by docs/paper-a/rules-for-answer-sheets.md
 rules:
-- ending
+- counting_pegs
+- geometry
 - jumping
-- scoring
+- no_jump_ends
+- players
+- score
+- starting_position
 targeted: {}
-not_covered: {}
+not_covered:
+  players: a game without its players is no game
+  starting_position: without it there is nothing to play with; another position would be a change, not a removal
+  geometry: 'a shared helper or table: several rules read it, so taking it out alone would take out parts of all of them'
+  counting_pegs: 'the count is kept only to be paid: without it nothing can be paid, which is the removal of the score'
 changes:
 - id: full_no_jumping
   rule: jumping
   kind: coverage
-  summary: 'No peg ever jumps: the player can only pass (PASS) and the board and the count stay. The game ends only when no jump would be possible, which never changes from the start, so it never ends. The board, the ending and the payoff are unchanged.'
+  summary: 'No peg ever jumps: the player can only pass (PASS) and the board and the count stay. The game ends only when no jump would be possible, which never changes
+    from the start, so it never ends. The board, the ending and the payoff are unchanged.'
   edits:
   - replace: legal(player,jump(X,Y,X3,Y3)) :- true(cell(X,Y,peg)) & line(X,Y,X2,Y2,X3,Y3) & true(cell(X2,Y2,peg)) & true(cell(X3,Y3,empty))
     with: legal(player,noop)
@@ -51,14 +49,18 @@ changes:
   - id: a_only_pass
     role: changed
     says: at the start the player can only pass
-    state: cell(1,3,peg) cell(1,4,peg) cell(1,5,peg) cell(2,3,peg) cell(2,4,peg) cell(2,5,peg) cell(3,1,peg) cell(3,2,peg) cell(3,3,peg) cell(3,4,peg) cell(3,5,peg) cell(3,6,peg) cell(3,7,peg) cell(4,1,peg) cell(4,2,peg) cell(4,3,peg) cell(4,4,empty) cell(4,5,peg) cell(4,6,peg) cell(4,7,peg) cell(5,1,peg) cell(5,2,peg) cell(5,3,peg) cell(5,4,peg) cell(5,5,peg) cell(5,6,peg) cell(5,7,peg) cell(6,3,peg) cell(6,4,peg) cell(6,5,peg) cell(7,3,peg) cell(7,4,peg) cell(7,5,peg) pegs(32)
+    state: cell(1,3,peg) cell(1,4,peg) cell(1,5,peg) cell(2,3,peg) cell(2,4,peg) cell(2,5,peg) cell(3,1,peg) cell(3,2,peg) cell(3,3,peg) cell(3,4,peg) cell(3,5,peg)
+      cell(3,6,peg) cell(3,7,peg) cell(4,1,peg) cell(4,2,peg) cell(4,3,peg) cell(4,4,empty) cell(4,5,peg) cell(4,6,peg) cell(4,7,peg) cell(5,1,peg) cell(5,2,peg)
+      cell(5,3,peg) cell(5,4,peg) cell(5,5,peg) cell(5,6,peg) cell(5,7,peg) cell(6,3,peg) cell(6,4,peg) cell(6,5,peg) cell(7,3,peg) cell(7,4,peg) cell(7,5,peg) pegs(32)
     expect:
     - moves: player
       are: noop
   - id: b_board_kept
     role: changed
     says: after passing the board and the count are as they were
-    state: cell(1,3,peg) cell(1,4,peg) cell(1,5,peg) cell(2,3,peg) cell(2,4,peg) cell(2,5,peg) cell(3,1,peg) cell(3,2,peg) cell(3,3,peg) cell(3,4,peg) cell(3,5,peg) cell(3,6,peg) cell(3,7,peg) cell(4,1,peg) cell(4,2,peg) cell(4,3,peg) cell(4,4,empty) cell(4,5,peg) cell(4,6,peg) cell(4,7,peg) cell(5,1,peg) cell(5,2,peg) cell(5,3,peg) cell(5,4,peg) cell(5,5,peg) cell(5,6,peg) cell(5,7,peg) cell(6,3,peg) cell(6,4,peg) cell(6,5,peg) cell(7,3,peg) cell(7,4,peg) cell(7,5,peg) pegs(32)
+    state: cell(1,3,peg) cell(1,4,peg) cell(1,5,peg) cell(2,3,peg) cell(2,4,peg) cell(2,5,peg) cell(3,1,peg) cell(3,2,peg) cell(3,3,peg) cell(3,4,peg) cell(3,5,peg)
+      cell(3,6,peg) cell(3,7,peg) cell(4,1,peg) cell(4,2,peg) cell(4,3,peg) cell(4,4,empty) cell(4,5,peg) cell(4,6,peg) cell(4,7,peg) cell(5,1,peg) cell(5,2,peg)
+      cell(5,3,peg) cell(5,4,peg) cell(5,5,peg) cell(5,6,peg) cell(5,7,peg) cell(6,3,peg) cell(6,4,peg) cell(6,5,peg) cell(7,3,peg) cell(7,4,peg) cell(7,5,peg) pegs(32)
     play: player=noop
     expect:
     - holds: cell(4,4,empty)
@@ -66,12 +68,15 @@ changes:
   - id: c_one_peg_scores
     role: unchanged
     says: one peg left ends the game with 100
-    state: cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,peg) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty) cell(7,3,empty) cell(7,4,empty) cell(7,5,empty) pegs(1)
+    state: cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty)
+      cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,peg) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty)
+      cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty)
+      cell(7,3,empty) cell(7,4,empty) cell(7,5,empty) pegs(1)
     expect:
     - terminal: true
     - goal: player 100
-- id: full_no_ending
-  rule: ending
+- id: full_no_no_jump_ends
+  rule: no_jump_ends
   kind: coverage
   summary: 'The game never ends: when no jump is possible the player passes (PASS) for ever, and the payoff is never paid. Jumping and the count are unchanged.'
   edits:
@@ -81,7 +86,10 @@ changes:
   - id: a_one_peg_goes_on
     role: changed
     says: one peg left does not end the game; the player passes
-    state: cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,peg) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty) cell(7,3,empty) cell(7,4,empty) cell(7,5,empty) pegs(1)
+    state: cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty)
+      cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,peg) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty)
+      cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty)
+      cell(7,3,empty) cell(7,4,empty) cell(7,5,empty) pegs(1)
     expect:
     - terminal: false
     - moves: player
@@ -89,15 +97,17 @@ changes:
   - id: b_jump_unchanged
     role: unchanged
     says: a jump into the centre takes the jumped peg off
-    state: cell(1,3,peg) cell(1,4,peg) cell(1,5,peg) cell(2,3,peg) cell(2,4,peg) cell(2,5,peg) cell(3,1,peg) cell(3,2,peg) cell(3,3,peg) cell(3,4,peg) cell(3,5,peg) cell(3,6,peg) cell(3,7,peg) cell(4,1,peg) cell(4,2,peg) cell(4,3,peg) cell(4,4,empty) cell(4,5,peg) cell(4,6,peg) cell(4,7,peg) cell(5,1,peg) cell(5,2,peg) cell(5,3,peg) cell(5,4,peg) cell(5,5,peg) cell(5,6,peg) cell(5,7,peg) cell(6,3,peg) cell(6,4,peg) cell(6,5,peg) cell(7,3,peg) cell(7,4,peg) cell(7,5,peg) pegs(32)
+    state: cell(1,3,peg) cell(1,4,peg) cell(1,5,peg) cell(2,3,peg) cell(2,4,peg) cell(2,5,peg) cell(3,1,peg) cell(3,2,peg) cell(3,3,peg) cell(3,4,peg) cell(3,5,peg)
+      cell(3,6,peg) cell(3,7,peg) cell(4,1,peg) cell(4,2,peg) cell(4,3,peg) cell(4,4,empty) cell(4,5,peg) cell(4,6,peg) cell(4,7,peg) cell(5,1,peg) cell(5,2,peg)
+      cell(5,3,peg) cell(5,4,peg) cell(5,5,peg) cell(5,6,peg) cell(5,7,peg) cell(6,3,peg) cell(6,4,peg) cell(6,5,peg) cell(7,3,peg) cell(7,4,peg) cell(7,5,peg) pegs(32)
     play: player=jump(4,2,4,4)
     expect:
     - holds: cell(4,4,peg)
     - holds: cell(4,3,empty)
     - holds: cell(4,2,empty)
     - holds: pegs(31)
-- id: full_no_scoring
-  rule: scoring
+- id: full_no_score
+  rule: score
   kind: coverage
   summary: 'Nothing is paid: the game ends as before, but with no payoff (no goal value), and no peg count is kept. Jumping and the ending are unchanged.'
   edits:
@@ -150,7 +160,10 @@ changes:
   - id: a_no_payoff
     role: changed
     says: one peg left ends the game with no payoff
-    state: cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,peg) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty) cell(7,3,empty) cell(7,4,empty) cell(7,5,empty) pegs(1)
+    state: cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty)
+      cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,peg) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty)
+      cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty)
+      cell(7,3,empty) cell(7,4,empty) cell(7,5,empty) pegs(1)
     expect:
     - terminal: true
     - goals: player
@@ -158,6 +171,9 @@ changes:
   - id: b_two_pegs_end
     role: unchanged
     says: two pegs that cannot jump end the game
-    state: cell(1,3,peg) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty) cell(7,3,empty) cell(7,4,empty) cell(7,5,peg) pegs(2)
+    state: cell(1,3,peg) cell(1,4,empty) cell(1,5,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty)
+      cell(3,5,empty) cell(3,6,empty) cell(3,7,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(4,6,empty) cell(4,7,empty)
+      cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) cell(5,6,empty) cell(5,7,empty) cell(6,3,empty) cell(6,4,empty) cell(6,5,empty)
+      cell(7,3,empty) cell(7,4,empty) cell(7,5,peg) pegs(2)
     expect:
     - terminal: true

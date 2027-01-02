@@ -1,34 +1,27 @@
-# Full-coverage reference variants for Kriegspiel tic-tac-toe (Paper A, #559). GDL-II:
-# neither player sees the other's marks; a player is told only ok or
-# taken after its own move.
-#
-# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
-# result, from the plain-words rules and the description only, under
-# the conventions of docs/paper-a/reference-coverage.md, and mirroring
-# tic-tac-toe's full-coverage variants. One `coverage` variant per rule
-# of the reference sheet, or a reason why not. Convention PASS: a
-# player left with no legal move by a removal passes (noop).
-#
-# cell(M,N,W): M is the row, N the column; W is x, o or b (blank).
-# tried(P,M,N): P was told that (M,N) is taken. Every probe state lists
-# every cell.
 game: kriegtictactoe
-author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #559'
+author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; development game; 2027-01-01, by docs/paper-a/rules-for-answer-sheets.md
 rules:
-- alternation
-- ending
-- lines
+- full_board
+- line_wins
 - marking
 - no_retry
+- players
 - seeing
+- starting_position
+- taking_turns
+- who_starts
 targeted: {}
 not_covered:
-  seeing: 'Percepts only: the ok and taken percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+  players: a game without its players is no game
+  who_starts: without it nobody has the first move, so no game is left; another starter would be a change, not a removal
+  starting_position: without it there is nothing to play with; another position would be a change, not a removal
+  seeing: 'percepts only: they change no legal move, fact, ending or payoff, and the probe language checks no percepts'
 changes:
 - id: full_no_marking
   rule: marking
   kind: coverage
-  summary: 'No mark is ever placed: the player to move can only pass (PASS convention), and every cell keeps its content. Turns still alternate; since the grid never fills and no line forms, the game never ends.'
+  summary: 'No mark is ever placed: the player to move can only pass (PASS convention), and every cell keeps its content. Turns still alternate; since the grid never
+    fills and no line forms, the game never ends.'
   edits:
   - replace: legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,W)) & symbol(P,S) & distinct(W,S) & ~true(tried(P,M,N))
     with: legal(P,noop) :- true(control(P))
@@ -67,10 +60,11 @@ changes:
     expect:
     - terminal: true
     - goal: xplayer 100
-- id: full_no_alternation
-  rule: alternation
+- id: full_no_taking_turns
+  rule: taking_turns
   kind: coverage
-  summary: 'The turn never passes: the player who has the move keeps it, so x names a cell every turn and o only waits. Marking, the retry ban, lines and the ending are unchanged.'
+  summary: 'The turn never passes: the player who has the move keeps it, so x names a cell every turn and o only waits. Marking, the retry ban, lines and the ending
+    are unchanged.'
   edits:
   - replace: next(control(xplayer)) :- true(control(oplayer))
     with: next(control(oplayer)) :- true(control(oplayer))
@@ -93,10 +87,11 @@ changes:
     expect:
     - holds: cell(2,2,x)
     - holds: cell(1,1,b)
-- id: full_no_retry
+- id: full_no_no_retry
   rule: no_retry
   kind: coverage
-  summary: 'A cell found taken may be named again: nothing records the failed attempt, so the player may keep naming it. A failed attempt still changes nothing and uses up the turn.'
+  summary: 'A cell found taken may be named again: nothing records the failed attempt, so the player may keep naming it. A failed attempt still changes nothing and
+    uses up the turn.'
   edits:
   - replace: legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,W)) & symbol(P,S) & distinct(W,S) & ~true(tried(P,M,N))
     with: legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,W)) & symbol(P,S) & distinct(W,S)
@@ -138,62 +133,15 @@ changes:
     expect:
     - legal: xplayer mark(1,2)
       is: false
-- id: full_no_lines
-  rule: lines
+- id: full_no_line_wins
+  rule: line_wins
   kind: coverage
-  summary: 'No line of 3 counts: rows, columns and diagonals neither end the game nor win. The game ends only when the grid is full, as a draw.'
+  summary: 'No line counts: a line neither ends the game nor wins. A full grid is still a draw.'
   edits:
-  - remove: 'line(W) :- row(M,W)
-
-      '
-  - remove: 'line(W) :- column(N,W)
-
-      '
-  - remove: 'line(W) :- diagonal(W)
-
-      '
-  probes:
-  - id: a_row_does_not_end
-    role: changed
-    says: a row of x does not end the game
-    state: control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
-    expect:
-    - terminal: false
-  - id: b_diagonal_does_not_end
-    role: changed
-    says: a diagonal of o does not end the game
-    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,x) cell(2,1,b) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,o)
-    expect:
-    - terminal: false
-  - id: c_full_grid_draws
-    role: unchanged
-    says: a full grid with no line still ends the game as a draw
-    state: control(oplayer) cell(1,1,x) cell(1,2,o) cell(1,3,x) cell(2,1,x) cell(2,2,o) cell(2,3,o) cell(3,1,o) cell(3,2,x) cell(3,3,x)
-    expect:
-    - terminal: true
-    - goal: xplayer 50
-    - goal: oplayer 50
-- id: full_no_ending
-  rule: ending
-  kind: coverage
-  summary: 'The game never ends and nobody has a goal value: neither a line nor a full grid ends it. A player with no cell left to name passes (PASS convention). Marking, the retry ban and turns are unchanged.'
-  edits:
-  - replace: 'open :- true(cell(M,N,b))
-
-      '
-    with: 'canname(P) :- true(cell(M,N,W)) & symbol(P,S) & distinct(W,S) & ~true(tried(P,M,N))
-
-      '
-  - replace: 'terminal :- line(x)
-
-      '
-    with: 'legal(P,noop) :- true(control(P)) & ~canname(P)
+  - remove: 'terminal :- line(x)
 
       '
   - remove: 'terminal :- line(o)
-
-      '
-  - remove: 'terminal :- ~open
 
       '
   - remove: 'goal(xplayer,100) :- line(x)
@@ -202,20 +150,30 @@ changes:
   - remove: 'goal(xplayer,0) :- line(o)
 
       '
-  - remove: 'goal(xplayer,50) :- ~line(x) & ~line(o)
-
-      '
   - remove: 'goal(oplayer,100) :- line(o)
 
       '
   - remove: 'goal(oplayer,0) :- line(x)
 
       '
-  - remove: 'goal(oplayer,50) :- ~line(x) & ~line(o)
-
-      '
+  - replace: goal(xplayer,50) :- ~line(x) & ~line(o)
+    with: goal(xplayer,50) :- ~open
+  - replace: goal(oplayer,50) :- ~line(x) & ~line(o)
+    with: goal(oplayer,50) :- ~open
   probes:
-  - id: a_row_does_not_end
+  - id: lines_a_row_does_not_end
+    role: changed
+    says: a row of x does not end the game
+    state: control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    expect:
+    - terminal: false
+  - id: lines_b_diagonal_does_not_end
+    role: changed
+    says: a diagonal of o does not end the game
+    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,x) cell(2,1,b) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,o)
+    expect:
+    - terminal: false
+  - id: ending_a_row_does_not_end
     role: changed
     says: a row of x does not end the game, and nobody has a goal value
     state: control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
@@ -223,14 +181,57 @@ changes:
     - terminal: false
     - goals: xplayer
       are: ''
-  - id: b_full_grid_goes_on
+  - id: lines_c_full_grid_draws
+    role: unchanged
+    says: a full grid with no line still ends the game as a draw
+    state: control(oplayer) cell(1,1,x) cell(1,2,o) cell(1,3,x) cell(2,1,x) cell(2,2,o) cell(2,3,o) cell(3,1,o) cell(3,2,x) cell(3,3,x)
+    expect:
+    - terminal: true
+    - goal: xplayer 50
+    - goal: oplayer 50
+  - id: ending_c_marking_unchanged
+    role: unchanged
+    says: a mark is placed and the turn passes
+    state: control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    play: xplayer=mark(1,1) oplayer=noop
+    expect:
+    - holds: cell(1,1,x)
+    - holds: control(oplayer)
+- id: full_no_full_board
+  rule: full_board
+  kind: coverage
+  summary: 'A full grid without a line does not end the game, and there is no draw: a player with no cell left to name passes (PASS). A line still wins.'
+  edits:
+  - replace: 'terminal :- ~open
+
+      '
+    with: 'canname(P) :- true(cell(M,N,W)) & symbol(P,S) & distinct(W,S) & ~true(tried(P,M,N))
+
+      legal(P,noop) :- true(control(P)) & ~canname(P)
+
+      '
+  - remove: 'goal(xplayer,50) :- ~line(x) & ~line(o)
+
+      '
+  - remove: 'goal(oplayer,50) :- ~line(x) & ~line(o)
+
+      '
+  probes:
+  - id: ending_b_full_grid_goes_on
     role: changed
     says: a full grid does not end the game; o may still name x's cells
     state: control(oplayer) cell(1,1,x) cell(1,2,o) cell(1,3,x) cell(2,1,x) cell(2,2,o) cell(2,3,o) cell(3,1,o) cell(3,2,x) cell(3,3,x)
     expect:
     - terminal: false
     - legal: oplayer mark(1,1)
-  - id: c_marking_unchanged
+  - id: marking_c_line_still_wins
+    role: unchanged
+    says: a row of x still ends the game and x wins
+    state: control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    expect:
+    - terminal: true
+    - goal: xplayer 100
+  - id: ending_c_marking_unchanged
     role: unchanged
     says: a mark is placed and the turn passes
     state: control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)

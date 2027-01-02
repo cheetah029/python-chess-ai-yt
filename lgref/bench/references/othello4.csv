@@ -1,82 +1,81 @@
-# author: Claude (claude-opus-5-5), provisional; NOT a human annotation
-# date: 2026-11-26
+# author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; provisional; NOT a human annotation
+# date: 2027-01-01
 # game: othello4
-# how: written by hand from the rules in the file header, before any grouping method was run on this game
-# issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-27 (#663): valid GDL: every variable gets a value from a positive condition
+# how: corrected by docs/paper-a/rules-for-answer-sheets.md, which was written first; every statement has exactly one rule
+# issue: #660
 index,statement,rules,ambiguous,note
-0,role(black),,,role declaration: no rule
-1,role(white),,,role declaration: no rule
-2,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-3,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-4,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-5,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-6,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-7,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-8,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-9,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-10,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-11,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-12,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-13,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-14,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-15,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-16,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-17,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-18,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-19,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-20,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-21,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-22,"delta(n,0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-23,"delta(s,0,m)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-24,"delta(e,1,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-25,"delta(w,m,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-26,"delta(ne,1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-27,"delta(nw,m,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-28,"delta(se,1,m)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-29,"delta(sw,m,m)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-30,"shift(A,0,A) :- index(A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-31,"shift(A,1,B) :- succ(A,B) & index(B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-32,"shift(A,m,B) :- succ(B,A) & index(B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-33,"step(X,Y,D,X2,Y2) :- delta(D,DX,DY) & shift(X,DX,X2) & shift(Y,DY,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-34,"opponent(black,white)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-35,"opponent(white,black)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-36,"occupied(X,Y) :- true(cell(X,Y,C))",placement,,a placement needs an empty square
-37,"empty(X,Y) :- index(X) & index(Y) & ~occupied(X,Y)",placement,,a placement needs an empty square
-38,"closes(P,X,Y,D) :- step(X,Y,D,X2,Y2) & true(cell(X2,Y2,P))",placement;flipping,,outflanking decides legality and flips
-39,"closes(P,X,Y,D) :- step(X,Y,D,X2,Y2) & opponent(P,Q) & true(cell(X2,Y2,Q)) & closes(P,X2,Y2,D)",placement;flipping,,outflanking decides legality and flips
-40,"flanks(P,X,Y,D) :- step(X,Y,D,X2,Y2) & opponent(P,Q) & true(cell(X2,Y2,Q)) & closes(P,X2,Y2,D)",placement,,
-41,"placeable(P,X,Y) :- empty(X,Y) & flanks(P,X,Y,D)",placement,,
-42,"legal(P,place(X,Y)) :- true(control(P)) & placeable(P,X,Y)",placement,,
-43,"next(cell(X,Y,P)) :- does(P,place(X,Y))",placement,,
+0,role(black),players,,
+1,role(white),players,,
+2,index(1),geometry,,
+3,index(2),geometry,,
+4,index(3),geometry,,
+5,index(4),geometry,,
+6,"succ(0,1)",next_number,,
+7,"succ(1,2)",next_number,,
+8,"succ(2,3)",next_number,,
+9,"succ(3,4)",next_number,,
+10,"succ(4,5)",next_number,,
+11,"succ(5,6)",next_number,,
+12,"succ(6,7)",next_number,,
+13,"succ(7,8)",next_number,,
+14,"succ(8,9)",next_number,,
+15,"succ(9,10)",next_number,,
+16,"succ(10,11)",next_number,,
+17,"succ(11,12)",next_number,,
+18,"succ(12,13)",next_number,,
+19,"succ(13,14)",next_number,,
+20,"succ(14,15)",next_number,,
+21,"succ(15,16)",next_number,,
+22,"delta(n,0,1)",geometry,,
+23,"delta(s,0,m)",geometry,,
+24,"delta(e,1,0)",geometry,,
+25,"delta(w,m,0)",geometry,,
+26,"delta(ne,1,1)",geometry,,
+27,"delta(nw,m,1)",geometry,,
+28,"delta(se,1,m)",geometry,,
+29,"delta(sw,m,m)",geometry,,
+30,"shift(A,0,A) :- index(A)",geometry,,
+31,"shift(A,1,B) :- succ(A,B) & index(B)",geometry,,
+32,"shift(A,m,B) :- succ(B,A) & index(B)",geometry,,
+33,"step(X,Y,D,X2,Y2) :- delta(D,DX,DY) & shift(X,DX,X2) & shift(Y,DY,Y2)",geometry,,
+34,"opponent(black,white)",opponent,,
+35,"opponent(white,black)",opponent,,
+36,"occupied(X,Y) :- true(cell(X,Y,C))",placing,,
+37,"empty(X,Y) :- index(X) & index(Y) & ~occupied(X,Y)",placing,,
+38,"closes(P,X,Y,D) :- step(X,Y,D,X2,Y2) & true(cell(X2,Y2,P))",closing_a_line,,
+39,"closes(P,X,Y,D) :- step(X,Y,D,X2,Y2) & opponent(P,Q) & true(cell(X2,Y2,Q)) & closes(P,X2,Y2,D)",closing_a_line,,
+40,"flanks(P,X,Y,D) :- step(X,Y,D,X2,Y2) & opponent(P,Q) & true(cell(X2,Y2,Q)) & closes(P,X2,Y2,D)",placing,,
+41,"placeable(P,X,Y) :- empty(X,Y) & flanks(P,X,Y,D)",placing,,
+42,"legal(P,place(X,Y)) :- true(control(P)) & placeable(P,X,Y)",placing,,
+43,"next(cell(X,Y,P)) :- does(P,place(X,Y))",placing,,
 44,"flipped(P,X,Y,D,X2,Y2) :- step(X,Y,D,X2,Y2) & opponent(P,Q) & true(cell(X2,Y2,Q)) & closes(P,X2,Y2,D)",flipping,,
 45,"flipped(P,X,Y,D,X3,Y3) :- flipped(P,X,Y,D,X2,Y2) & step(X2,Y2,D,X3,Y3) & opponent(P,Q) & true(cell(X3,Y3,Q)) & closes(P,X3,Y3,D)",flipping,,
 46,"flips(A,B) :- does(P,place(X,Y)) & flipped(P,X,Y,D,A,B)",flipping,,
 47,"next(cell(A,B,P)) :- does(P,place(X,Y)) & flips(A,B)",flipping,,
-48,"next(cell(A,B,C)) :- true(cell(A,B,C)) & ~flips(A,B)",flipping;placement,y,"the board frame: keeps discs, except flipped ones"
-49,"canplace(P) :- placeable(P,X,Y)",passing;game_end,,availability decides passing and the end
+48,"next(cell(A,B,C)) :- true(cell(A,B,C)) & ~flips(A,B)",flipping,,
+49,"canplace(P) :- placeable(P,X,Y)",can_place,,
 50,"legal(P,pass) :- true(control(P)) & ~canplace(P)",passing,,
-51,"legal(black,noop) :- true(control(white))",alternation,,
-52,"legal(white,noop) :- true(control(black))",alternation,,
-53,next(control(white)) :- true(control(black)),alternation,,
-54,next(control(black)) :- true(control(white)),alternation,,
-55,"after(X,Y,X2,Y) :- succ(X,X2) & index(X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-56,"after(4,Y,1,Y2) :- succ(Y,Y2) & index(Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-57,"tally(P,1,1,1) :- true(cell(1,1,P))",scoring,,counting the discs
-58,"tally(P,1,1,0) :- role(P) & ~true(cell(1,1,P))",scoring,,counting the discs
-59,"tally(P,X2,Y2,M) :- after(X,Y,X2,Y2) & tally(P,X,Y,N) & true(cell(X2,Y2,P)) & succ(N,M)",scoring,,counting the discs
-60,"tally(P,X2,Y2,N) :- after(X,Y,X2,Y2) & tally(P,X,Y,N) & ~true(cell(X2,Y2,P))",scoring,,counting the discs
-61,"discs(P,N) :- tally(P,4,4,N)",scoring,,counting the discs
-62,"fewer(N,M) :- succ(N,M)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-63,"fewer(N,M) :- succ(N,K) & fewer(K,M)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-64,"ahead(P) :- opponent(P,Q) & discs(P,M) & discs(Q,N) & fewer(N,M)",scoring,,counting the discs
-65,"level :- discs(black,N) & discs(white,N)",scoring,,counting the discs
+51,"legal(black,noop) :- true(control(white))",taking_turns,,
+52,"legal(white,noop) :- true(control(black))",taking_turns,,
+53,next(control(white)) :- true(control(black)),taking_turns,,
+54,next(control(black)) :- true(control(white)),taking_turns,,
+55,"after(X,Y,X2,Y) :- succ(X,X2) & index(X2) & index(Y)",counting_discs,,
+56,"after(4,Y,1,Y2) :- succ(Y,Y2) & index(Y2)",counting_discs,,
+57,"tally(P,1,1,1) :- true(cell(1,1,P))",counting_discs,,
+58,"tally(P,1,1,0) :- role(P) & ~true(cell(1,1,P))",counting_discs,,
+59,"tally(P,X2,Y2,M) :- after(X,Y,X2,Y2) & tally(P,X,Y,N) & true(cell(X2,Y2,P)) & succ(N,M)",counting_discs,,
+60,"tally(P,X2,Y2,N) :- after(X,Y,X2,Y2) & tally(P,X,Y,N) & ~true(cell(X2,Y2,P))",counting_discs,,
+61,"discs(P,N) :- tally(P,4,4,N)",counting_discs,,
+62,"fewer(N,M) :- succ(N,M)",most_discs_win,,
+63,"fewer(N,M) :- succ(N,K) & fewer(K,M)",most_discs_win,,
+64,"ahead(P) :- opponent(P,Q) & discs(P,M) & discs(Q,N) & fewer(N,M)",most_discs_win,,
+65,"level :- discs(black,N) & discs(white,N)",equal_discs_draw,,
 66,terminal :- ~canplace(black) & ~canplace(white),game_end,,
-67,"goal(P,100) :- ahead(P)",scoring,,
-68,"goal(P,50) :- role(P) & level",scoring,,
-69,"goal(P,0) :- opponent(P,Q) & ahead(Q)",scoring,,
-70,"init(cell(2,2,white))",setup,,starting position
-71,"init(cell(3,3,white))",setup,,starting position
-72,"init(cell(2,3,black))",setup,,starting position
-73,"init(cell(3,2,black))",setup,,starting position
-74,init(control(black)),setup;alternation,y,who moves first: setup or alternation
+67,"goal(P,100) :- ahead(P)",most_discs_win,,
+68,"goal(P,50) :- role(P) & level",equal_discs_draw,,
+69,"goal(P,0) :- opponent(P,Q) & ahead(Q)",most_discs_win,,
+70,"init(cell(2,2,white))",starting_position,,
+71,"init(cell(3,3,white))",starting_position,,
+72,"init(cell(2,3,black))",starting_position,,
+73,"init(cell(3,2,black))",starting_position,,
+74,init(control(black)),who_starts,,

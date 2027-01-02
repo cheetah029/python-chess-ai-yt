@@ -1,30 +1,29 @@
-# Full-coverage reference variants for light cycles for three (Paper A development set,
-# batch 3, #578).
-# at(P,X,Y): rider P is on (X,Y); wall(X,Y): a visited cell; fell(P):
-# P crashed on the last turn. Moves are simultaneous.
-#
-# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
-# result, from the plain-words rules and the description only, under
-# the conventions of docs/paper-a/reference-coverage.md. One variant per
-# rule of the reference sheet (`setup` excluded), or a reason why not.
-# Convention PASS: a role left with no legal move by a removal passes.
-# Every probe state lists every fact.
 game: light_cycles_3p
-author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; development game; 2027-01-01, by docs/paper-a/rules-for-answer-sheets.md
 rules:
-- crashing
-- elimination
+- alive
+- crash_edge
+- crash_rider
+- crash_wall
+- last_rider_wins
 - moving
+- players
 - shared_end
+- starting_position
 - trails
-- winning
+- waiting_when_out
 targeted: {}
-not_covered: {}
+not_covered:
+  players: a game without its players is no game
+  starting_position: without it there is nothing to play with; another position would be a change, not a removal
+  waiting_when_out: a rider who is out must have some move for the description to be a game; without "nothing to do" the convention PASS would put it back
+  alive: 'a shared helper: without it nobody can move and nobody wins, so the removal would be that of several rules'
 changes:
 - id: full_no_moving
   rule: moving
   kind: coverage
-  summary: 'Riders never move: each rider still in the game can only pass (PASS) and stays where it is. No one crashes, so the game never ends. The starting cells, walls and endings are unchanged.'
+  summary: 'Riders never move: each rider still in the game can only pass (PASS) and stays where it is. No one crashes, so the game never ends. The starting cells,
+    walls and endings are unchanged.'
   edits:
   - replace: legal(P,move(D)) :- alive(P) & heading(D)
     with: legal(P,noop) :- alive(P)
@@ -57,60 +56,10 @@ changes:
     - terminal: true
     - goal: red 100
     - goal: green 0
-- id: full_no_trails
-  rule: trails
+- id: full_no_crash_edge
+  rule: crash_edge
   kind: coverage
-  summary: 'Riders leave no walls: a visited cell stays open, so only leaving the grid or meeting another rider in a cell crashes. Riders may cross their own and each other''s paths. Moving, the crash rules for the grid and for meeting, and the endings are unchanged.'
-  edits:
-  - remove: 'init(wall(1,1))
-
-      '
-  - remove: 'init(wall(5,1))
-
-      '
-  - remove: 'init(wall(3,5))
-
-      '
-  - remove: 'next(wall(X,Y)) :- true(wall(X,Y))
-
-      '
-  - remove: 'next(wall(X,Y)) :- target(P,X,Y) & ~crash(P)
-
-      '
-  - remove: 'crash(P) :- target(P,X,Y) & true(wall(X,Y))
-
-      '
-  probes:
-  - id: a_old_path_is_open
-    role: changed
-    says: red moves onto a cell it visited before and does not crash
-    state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
-    play: red=move(west) green=move(north) blue=move(south)
-    expect:
-    - holds: at(red,1,2)
-    - holds: fell(red)
-      is: false
-  - id: b_no_new_wall
-    role: changed
-    says: the cell red left is not a wall
-    state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
-    play: red=move(south) green=move(north) blue=move(south)
-    expect:
-    - holds: wall(2,2)
-      is: false
-  - id: c_edge_still_crashes
-    role: unchanged
-    says: a rider that leaves the grid crashes
-    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
-    play: red=move(west) green=move(north) blue=move(east)
-    expect:
-    - holds: fell(red)
-    - holds: at(red,1,1)
-      is: false
-- id: full_no_crashing
-  rule: crashing
-  kind: coverage
-  summary: 'Riders never crash: a rider may move onto a wall or into the cell of another rider, and cannot leave the grid (a move off it is not offered). No one is ever out, so the game never ends. Walls are still left behind.'
+  summary: 'Leaving the grid is no crash: a move off it is not offered. A wall and another rider still stop a rider.'
   edits:
   - replace: legal(P,move(D)) :- alive(P) & heading(D)
     with: legal(P,move(D)) :- true(at(P,X,Y)) & step(D,X,Y,X2,Y2)
@@ -120,10 +69,37 @@ changes:
   - remove: 'crash(P) :- does(P,move(D)) & ~lands(P)
 
       '
+  probes:
+  - id: a_no_leaving
+    role: changed
+    says: in the corner red is offered only the two moves that stay on the grid
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    expect:
+    - moves: red
+      are: move(east) move(north)
+  - &id003
+    id: wall_still_crashes
+    role: unchanged
+    says: a rider that moves onto a wall crashes
+    state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
+    expect:
+    - holds: fell(red)
+    play: red=move(west) green=move(north) blue=move(south)
+  - &id001
+    id: meeting_still_crashes
+    role: unchanged
+    says: two riders that move onto one square both crash
+    state: at(blue,3,5) at(green,3,2) at(red,1,2) wall(1,1) wall(1,2) wall(3,2) wall(3,5) wall(5,1)
+    expect:
+    - holds: fell(red)
+    - holds: fell(green)
+    play: red=move(east) green=move(west) blue=move(south)
+- id: full_no_crash_wall
+  rule: crash_wall
+  kind: coverage
+  summary: 'A wall stops nobody: a rider may move onto a visited square. The edge and another rider still do. Walls are still left.'
+  edits:
   - remove: 'crash(P) :- target(P,X,Y) & true(wall(X,Y))
-
-      '
-  - remove: 'crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)
 
       '
   probes:
@@ -131,57 +107,68 @@ changes:
     role: changed
     says: red moves onto a wall and is still in the game there
     state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
-    play: red=move(west) green=move(north) blue=move(south)
     expect:
     - holds: at(red,1,2)
     - holds: fell(red)
       is: false
-  - id: b_no_leaving
-    role: changed
-    says: in the corner red is offered only the two moves that stay on the grid
-    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
-    expect:
-    - moves: red
-      are: move(east) move(north)
-  - id: c_walls_unchanged
+    play: red=move(west) green=move(north) blue=move(south)
+  - &id002
+    id: edge_still_crashes
     role: unchanged
-    says: the cell red moves to becomes a wall
+    says: a rider that leaves the grid crashes
     state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
-    play: red=move(east) green=move(north) blue=move(south)
     expect:
-    - holds: wall(2,1)
-    - holds: at(red,2,1)
-- id: full_no_elimination
-  rule: elimination
+    - holds: fell(red)
+    play: red=move(west) green=move(north) blue=move(east)
+  - *id001
+- id: full_no_crash_rider
+  rule: crash_rider
   kind: coverage
-  summary: 'A crash does not put a rider out: a rider that crashes stays on its cell and keeps playing. All three riders are always in, so the game never ends. Crashing is still recorded for the turn.'
+  summary: Two riders may move onto the same square and both go on. The edge and a wall still stop a rider.
   edits:
-  - replace: next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)
-    with: 'next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)
-
-      next(at(P,X,Y)) :- crash(P) & true(at(P,X,Y))'
-  - remove: 'legal(P,noop) :- role(P) & ~alive(P)
+  - remove: 'crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)
 
       '
   probes:
-  - id: a_crashed_rider_stays
+  - id: a_sharing_a_square
     role: changed
-    says: red leaves the grid, crashes, and is still on its cell
-    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
-    play: red=move(west) green=move(north) blue=move(east)
+    says: red and green move onto one square and both stay in the game
+    state: at(blue,3,5) at(green,3,2) at(red,1,2) wall(1,1) wall(1,2) wall(3,2) wall(3,5) wall(5,1)
     expect:
-    - holds: at(red,1,1)
-  - id: b_crash_recorded
-    role: unchanged
-    says: the crash is recorded for the turn
-    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
-    play: red=move(west) green=move(north) blue=move(east)
-    expect:
-    - holds: fell(red)
-- id: full_no_winning
-  rule: winning
+    - holds: at(red,2,2)
+    - holds: at(green,2,2)
+    play: red=move(east) green=move(west) blue=move(south)
+  - *id002
+  - *id003
+- id: full_no_trails
+  rule: trails
   kind: coverage
-  summary: 'The game does not end when one rider is left, and no one is paid for being the last: riders still in play on; once all are out they pass for ever (PASS). The shared payoff for a final joint crash is never paid, since the game never ends.'
+  summary: 'Riders leave no walls: after the first turn no square is a wall. Everything else is unchanged.'
+  edits:
+  - remove: 'next(wall(X,Y)) :- true(wall(X,Y))
+
+      '
+  - remove: 'next(wall(X,Y)) :- target(P,X,Y) & ~crash(P)
+
+      '
+  probes:
+  - id: a_no_new_wall
+    role: changed
+    says: neither the square red left nor the one it enters is a wall
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    expect:
+    - holds: wall(1,1)
+      is: false
+    - holds: wall(2,1)
+      is: false
+    play: red=move(east) green=move(north) blue=move(south)
+  - *id002
+  - *id003
+- id: full_no_last_rider_wins
+  rule: last_rider_wins
+  kind: coverage
+  summary: 'The game does not end when one rider is left, and no one is paid for being the last: riders still in play on; once all are out they pass for ever (PASS).
+    The shared payoff for a final joint crash is never paid, since the game never ends.'
   edits:
   - remove: 'crowded :- alive(P) & alive(Q) & distinct(P,Q)
 

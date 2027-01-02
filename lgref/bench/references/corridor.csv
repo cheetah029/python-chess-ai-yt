@@ -1,25 +1,24 @@
-# author: Claude (an earlier session), provisional; NOT a human annotation
-# date: 2026-11-26
+# author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; provisional; NOT a human annotation
+# date: 2027-01-01
 # game: corridor
-# how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
-# issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule; 2026-12-27 (#663): valid GDL: every variable gets a value from a positive condition
+# how: corrected by docs/paper-a/rules-for-answer-sheets.md, which was written first; every statement has exactly one rule
+# issue: #660
 index,statement,rules,ambiguous,note
-0,role(white),,,
-1,role(black),,,
-2,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-3,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-4,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-5,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-6,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-7,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-8,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-9,"plus2(A,C) :- succ(A,B) & succ(B,C)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-10,"legal(P,step(1)) :- true(control(P)) & true(at(P,A)) & succ(A,B) & inside(B) & clear(P,B)",movement,,
-11,"legal(P,step(2)) :- true(control(P)) & true(at(P,A)) & plus2(A,C) & inside(C) & clear(P,C) & true(fresh(P))",movement,,
-12,"legal(P,hold) :- true(control(P))",movement,,
-13,"legal(white,wait) :- true(control(black))",movement,,
-14,"legal(black,wait) :- true(control(white))",movement,,
+0,role(white),players,,
+1,role(black),players,,
+2,"succ(0,1)",next_cell,,
+3,"succ(1,2)",next_cell,,
+4,"succ(2,3)",next_cell,,
+5,"succ(3,4)",next_cell,,
+6,"succ(4,5)",next_cell,,
+7,"succ(5,6)",next_cell,,
+8,"succ(6,7)",next_cell,,
+9,"plus2(A,C) :- succ(A,B) & succ(B,C)",two_step,,
+10,"legal(P,step(1)) :- true(control(P)) & true(at(P,A)) & succ(A,B) & inside(B) & clear(P,B)",one_step,,
+11,"legal(P,step(2)) :- true(control(P)) & true(at(P,A)) & plus2(A,C) & inside(C) & clear(P,C) & true(fresh(P))",two_step,,
+12,"legal(P,hold) :- true(control(P))",holding,,
+13,"legal(white,wait) :- true(control(black))",taking_turns,,
+14,"legal(black,wait) :- true(control(white))",taking_turns,,
 15,inside(0),boundary,,
 16,inside(1),boundary,,
 17,inside(2),boundary,,
@@ -29,24 +28,24 @@ index,statement,rules,ambiguous,note
 21,inside(6),boundary,,
 22,inside(7),boundary,,
 23,"clear(P,S) :- role(P) & succ(R,S) & true(at(Q,T)) & distinct(P,Q) & distinct(S,T)",blocking,,
-24,"next(stale(P)) :- does(P,step(2))",tempo,,
-25,"next(stale(P)) :- does(P,wait) & true(stale(P))",tempo,,
-26,"next(fresh(P)) :- does(P,step(1))",tempo,,
-27,"next(fresh(P)) :- does(P,hold)",tempo,,
-28,"next(fresh(P)) :- does(P,wait) & true(fresh(P))",tempo,,
-29,"next(at(P,B)) :- does(P,step(1)) & true(at(P,A)) & succ(A,B)",movement,,
-30,"next(at(P,C)) :- does(P,step(2)) & true(at(P,A)) & plus2(A,C)",movement,,
-31,"next(at(P,A)) :- does(P,hold) & true(at(P,A))",movement,,
-32,"next(at(P,A)) :- does(P,wait) & true(at(P,A))",movement,,
-33,next(control(white)) :- true(control(black)),alternation,,
-34,next(control(black)) :- true(control(white)),alternation,,
-35,"home(P) :- true(at(P,7))",ending,,
-36,terminal :- home(white),ending,,
-37,terminal :- home(black),ending,,
-38,"goal(P,100) :- home(P)",ending,,
-39,"init(at(white,0))",movement,,
-40,"init(at(black,2))",movement,,
-41,init(fresh(white)),tempo,,
-42,init(fresh(black)),tempo,,
-43,init(control(white)),alternation,,
-44,"goal(P,0) :- home(Q) & role(P) & distinct(P,Q)",ending,,"the missing goal value, added in #579: the ending rule"
+24,"next(stale(P)) :- does(P,step(2))",rest_after_two,,
+25,"next(stale(P)) :- does(P,wait) & true(stale(P))",rest_after_two,,
+26,"next(fresh(P)) :- does(P,step(1))",rest_after_two,,
+27,"next(fresh(P)) :- does(P,hold)",rest_after_two,,
+28,"next(fresh(P)) :- does(P,wait) & true(fresh(P))",rest_after_two,,
+29,"next(at(P,B)) :- does(P,step(1)) & true(at(P,A)) & succ(A,B)",one_step,,
+30,"next(at(P,C)) :- does(P,step(2)) & true(at(P,A)) & plus2(A,C)",two_step,,
+31,"next(at(P,A)) :- does(P,hold) & true(at(P,A))",holding,,
+32,"next(at(P,A)) :- does(P,wait) & true(at(P,A))",taking_turns,,
+33,next(control(white)) :- true(control(black)),taking_turns,,
+34,next(control(black)) :- true(control(white)),taking_turns,,
+35,"home(P) :- true(at(P,7))",far_end_wins,,
+36,terminal :- home(white),far_end_wins,,
+37,terminal :- home(black),far_end_wins,,
+38,"goal(P,100) :- home(P)",far_end_wins,,
+39,"init(at(white,0))",starting_position,,
+40,"init(at(black,2))",starting_position,,
+41,init(fresh(white)),rest_after_two,,
+42,init(fresh(black)),rest_after_two,,
+43,init(control(white)),who_starts,,
+44,"goal(P,0) :- home(Q) & role(P) & distinct(P,Q)",far_end_wins,,

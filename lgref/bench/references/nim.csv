@@ -1,30 +1,29 @@
-# author: Claude (an earlier session), provisional; NOT a human annotation
-# date: 2026-11-26
+# author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; provisional; NOT a human annotation
+# date: 2027-01-01
 # game: nim
-# how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
-# issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule
+# how: corrected by docs/paper-a/rules-for-answer-sheets.md, which was written first; every statement has exactly one rule
+# issue: #660
 index,statement,rules,ambiguous,note
-0,role(first),,,
-1,role(second),,,
+0,role(first),players,,
+1,role(second),players,,
 2,"legal(P,take(1)) :- true(control(P)) & true(pile(N)) & positive(N)",taking,,
 3,"legal(P,take(2)) :- true(control(P)) & true(pile(N)) & atleast2(N)",taking,,
-4,"legal(first,noop) :- true(control(second))",taking,,
-5,"legal(second,noop) :- true(control(first))",taking,,
+4,"legal(first,noop) :- true(control(second))",taking_turns,,
+5,"legal(second,noop) :- true(control(first))",taking_turns,,
 6,"next(pile(M)) :- does(P,take(1)) & true(pile(N)) & succ(M,N)",taking,,
 7,"next(pile(M)) :- does(P,take(2)) & true(pile(N)) & succ(K,N) & succ(M,K)",taking,,
-8,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-9,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-10,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-11,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-12,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-13,"positive(N) :- succ(M,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-14,"atleast2(N) :- succ(K,N) & positive(K)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-15,next(control(first)) :- true(control(second)),alternation,,
-16,next(control(second)) :- true(control(first)),alternation,,
-17,empty_pile :- true(pile(0)),ending,,
-18,terminal :- empty_pile,ending,,
-19,"goal(P,100) :- empty_pile & true(control(P))",ending,,
-20,init(pile(5)),taking,,
-21,init(control(first)),alternation,,
-22,"goal(P,0) :- empty_pile & role(P) & ~true(control(P))",ending,,"the missing goal value, added in #579: the ending rule"
+8,"succ(0,1)",taking,,
+9,"succ(1,2)",taking,,
+10,"succ(2,3)",taking,,
+11,"succ(3,4)",taking,,
+12,"succ(4,5)",taking,,
+13,"positive(N) :- succ(M,N)",taking,,
+14,"atleast2(N) :- succ(K,N) & positive(K)",taking,,
+15,next(control(first)) :- true(control(second)),taking_turns,,
+16,next(control(second)) :- true(control(first)),taking_turns,,
+17,empty_pile :- true(pile(0)),last_taker,,
+18,terminal :- empty_pile,last_taker,,
+19,"goal(P,100) :- empty_pile & true(control(P))",last_taker,,
+20,init(pile(5)),starting_position,,
+21,init(control(first)),who_starts,,
+22,"goal(P,0) :- empty_pile & role(P) & ~true(control(P))",last_taker,,

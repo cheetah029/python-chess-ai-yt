@@ -1,82 +1,81 @@
-# author: Claude (claude-opus-5-5), provisional; NOT a human annotation
-# date: 2026-11-26
+# author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupings; provisional; NOT a human annotation
+# date: 2027-01-01
 # game: breakthrough5
-# how: written by hand from the rules in the file header, before any grouping method was run on this game
-# issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction
+# how: corrected by docs/paper-a/rules-for-answer-sheets.md, which was written first; every statement has exactly one rule
+# issue: #660
 index,statement,rules,ambiguous,note
-0,role(white),,,role declaration: no rule
-1,role(black),,,role declaration: no rule
-2,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-3,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-4,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-5,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-6,index(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-7,"forward(white,1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-8,"forward(white,2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-9,"forward(white,3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-10,"forward(white,4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-11,"forward(black,5,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-12,"forward(black,4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-13,"forward(black,3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-14,"forward(black,2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-15,"beside(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-16,"beside(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-17,"beside(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-18,"beside(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-19,"beside(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-20,"beside(4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-21,"beside(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-22,"beside(5,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-23,"opponent(white,black)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-24,"opponent(black,white)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-25,"occupied(X,Y) :- true(cell(X,Y,P))",ordinary_movement,,
-26,"empty(X,Y) :- index(X) & index(Y) & ~occupied(X,Y)",ordinary_movement,,
-27,"straight(P,X,Y,X,Y2) :- true(cell(X,Y,P)) & forward(P,Y,Y2) & empty(X,Y2)",ordinary_movement,y,a finer reading splits straight from diagonal movement
-28,"diagonal(P,X,Y,X2,Y2) :- true(cell(X,Y,P)) & forward(P,Y,Y2) & beside(X,X2) & empty(X2,Y2)",ordinary_movement,y,a finer reading splits straight from diagonal movement
-29,"capture(P,X,Y,X2,Y2) :- true(cell(X,Y,P)) & forward(P,Y,Y2) & beside(X,X2) & opponent(P,Q) & true(cell(X2,Y2,Q))",capture,,
-30,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & straight(P,X,Y,X2,Y2)",ordinary_movement,y,a finer reading splits straight from diagonal movement
-31,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & diagonal(P,X,Y,X2,Y2)",ordinary_movement,y,a finer reading splits straight from diagonal movement
-32,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & capture(P,X,Y,X2,Y2)",capture,,
-33,"next(cell(X2,Y2,P)) :- does(P,move(X,Y,X2,Y2))",ordinary_movement;capture,,the one board update every move uses
-34,"touched(X,Y) :- does(P,move(X,Y,X2,Y2))",ordinary_movement;capture,,the one board update every move uses
-35,"touched(X2,Y2) :- does(P,move(X,Y,X2,Y2))",ordinary_movement;capture,,the one board update every move uses
-36,"next(cell(X,Y,Z)) :- true(cell(X,Y,Z)) & ~touched(X,Y)",ordinary_movement;capture,,the one board update every move uses
-37,"legal(white,noop) :- true(control(black))",alternation,,
-38,"legal(black,noop) :- true(control(white))",alternation,,
-39,next(control(white)) :- true(control(black)),alternation,,
-40,next(control(black)) :- true(control(white)),alternation,,
-41,"goalrow(white,5)",far_row_win,,
-42,"goalrow(black,1)",far_row_win,,
-43,"arrived(P) :- goalrow(P,Y) & true(cell(X,Y,P))",far_row_win,,
-44,"mobile(P) :- straight(P,X,Y,X2,Y2)",no_move_loss;ordinary_movement,y,the ending repeats the move; also part of the move rule it repeats
-45,"mobile(P) :- diagonal(P,X,Y,X2,Y2)",no_move_loss;ordinary_movement,y,the ending repeats the move; also part of the move rule it repeats
-46,"mobile(P) :- capture(P,X,Y,X2,Y2)",no_move_loss;capture,y,the ending repeats the capture; disabling captures must remove it too
-47,stuck(P) :- true(control(P)) & ~mobile(P),no_move_loss,,
-48,terminal :- arrived(P),far_row_win,,
-49,terminal :- stuck(P),no_move_loss,,
-50,"goal(P,100) :- arrived(P)",far_row_win,,
-51,"goal(P,100) :- opponent(P,Q) & stuck(Q)",no_move_loss,,
-52,"goal(P,0) :- opponent(P,Q) & arrived(Q)",far_row_win,,
-53,"goal(P,0) :- stuck(P)",no_move_loss,,
-54,"init(cell(1,1,white))",setup,,starting position
-55,"init(cell(2,1,white))",setup,,starting position
-56,"init(cell(3,1,white))",setup,,starting position
-57,"init(cell(4,1,white))",setup,,starting position
-58,"init(cell(5,1,white))",setup,,starting position
-59,"init(cell(1,2,white))",setup,,starting position
-60,"init(cell(2,2,white))",setup,,starting position
-61,"init(cell(3,2,white))",setup,,starting position
-62,"init(cell(4,2,white))",setup,,starting position
-63,"init(cell(5,2,white))",setup,,starting position
-64,"init(cell(1,4,black))",setup,,starting position
-65,"init(cell(2,4,black))",setup,,starting position
-66,"init(cell(3,4,black))",setup,,starting position
-67,"init(cell(4,4,black))",setup,,starting position
-68,"init(cell(5,4,black))",setup,,starting position
-69,"init(cell(1,5,black))",setup,,starting position
-70,"init(cell(2,5,black))",setup,,starting position
-71,"init(cell(3,5,black))",setup,,starting position
-72,"init(cell(4,5,black))",setup,,starting position
-73,"init(cell(5,5,black))",setup,,starting position
-74,init(control(white)),setup;alternation,y,who moves first: setup or alternation
+0,role(white),players,,
+1,role(black),players,,
+2,index(1),free_square,,
+3,index(2),free_square,,
+4,index(3),free_square,,
+5,index(4),free_square,,
+6,index(5),free_square,,
+7,"forward(white,1,2)",forward,,
+8,"forward(white,2,3)",forward,,
+9,"forward(white,3,4)",forward,,
+10,"forward(white,4,5)",forward,,
+11,"forward(black,5,4)",forward,,
+12,"forward(black,4,3)",forward,,
+13,"forward(black,3,2)",forward,,
+14,"forward(black,2,1)",forward,,
+15,"beside(1,2)",beside,,
+16,"beside(2,1)",beside,,
+17,"beside(2,3)",beside,,
+18,"beside(3,2)",beside,,
+19,"beside(3,4)",beside,,
+20,"beside(4,3)",beside,,
+21,"beside(4,5)",beside,,
+22,"beside(5,4)",beside,,
+23,"opponent(white,black)",opponent,,
+24,"opponent(black,white)",opponent,,
+25,"occupied(X,Y) :- true(cell(X,Y,P))",free_square,,
+26,"empty(X,Y) :- index(X) & index(Y) & ~occupied(X,Y)",free_square,,
+27,"straight(P,X,Y,X,Y2) :- true(cell(X,Y,P)) & forward(P,Y,Y2) & empty(X,Y2)",straight_step,,
+28,"diagonal(P,X,Y,X2,Y2) :- true(cell(X,Y,P)) & forward(P,Y,Y2) & beside(X,X2) & empty(X2,Y2)",diagonal_step,,
+29,"capture(P,X,Y,X2,Y2) :- true(cell(X,Y,P)) & forward(P,Y,Y2) & beside(X,X2) & opponent(P,Q) & true(cell(X2,Y2,Q))",capturing,,
+30,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & straight(P,X,Y,X2,Y2)",straight_step,,
+31,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & diagonal(P,X,Y,X2,Y2)",diagonal_step,,
+32,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & capture(P,X,Y,X2,Y2)",capturing,,
+33,"next(cell(X2,Y2,P)) :- does(P,move(X,Y,X2,Y2))",moving_a_piece,,
+34,"touched(X,Y) :- does(P,move(X,Y,X2,Y2))",moving_a_piece,,
+35,"touched(X2,Y2) :- does(P,move(X,Y,X2,Y2))",moving_a_piece,,
+36,"next(cell(X,Y,Z)) :- true(cell(X,Y,Z)) & ~touched(X,Y)",moving_a_piece,,
+37,"legal(white,noop) :- true(control(black))",taking_turns,,
+38,"legal(black,noop) :- true(control(white))",taking_turns,,
+39,next(control(white)) :- true(control(black)),taking_turns,,
+40,next(control(black)) :- true(control(white)),taking_turns,,
+41,"goalrow(white,5)",far_row_wins,,
+42,"goalrow(black,1)",far_row_wins,,
+43,"arrived(P) :- goalrow(P,Y) & true(cell(X,Y,P))",far_row_wins,,
+44,"mobile(P) :- straight(P,X,Y,X2,Y2)",no_move_loses,,
+45,"mobile(P) :- diagonal(P,X,Y,X2,Y2)",no_move_loses,,
+46,"mobile(P) :- capture(P,X,Y,X2,Y2)",no_move_loses,,
+47,stuck(P) :- true(control(P)) & ~mobile(P),no_move_loses,,
+48,terminal :- arrived(P),far_row_wins,,
+49,terminal :- stuck(P),no_move_loses,,
+50,"goal(P,100) :- arrived(P)",far_row_wins,,
+51,"goal(P,100) :- opponent(P,Q) & stuck(Q)",no_move_loses,,
+52,"goal(P,0) :- opponent(P,Q) & arrived(Q)",far_row_wins,,
+53,"goal(P,0) :- stuck(P)",no_move_loses,,
+54,"init(cell(1,1,white))",starting_position,,
+55,"init(cell(2,1,white))",starting_position,,
+56,"init(cell(3,1,white))",starting_position,,
+57,"init(cell(4,1,white))",starting_position,,
+58,"init(cell(5,1,white))",starting_position,,
+59,"init(cell(1,2,white))",starting_position,,
+60,"init(cell(2,2,white))",starting_position,,
+61,"init(cell(3,2,white))",starting_position,,
+62,"init(cell(4,2,white))",starting_position,,
+63,"init(cell(5,2,white))",starting_position,,
+64,"init(cell(1,4,black))",starting_position,,
+65,"init(cell(2,4,black))",starting_position,,
+66,"init(cell(3,4,black))",starting_position,,
+67,"init(cell(4,4,black))",starting_position,,
+68,"init(cell(5,4,black))",starting_position,,
+69,"init(cell(1,5,black))",starting_position,,
+70,"init(cell(2,5,black))",starting_position,,
+71,"init(cell(3,5,black))",starting_position,,
+72,"init(cell(4,5,black))",starting_position,,
+73,"init(cell(5,5,black))",starting_position,,
+74,init(control(white)),who_starts,,
