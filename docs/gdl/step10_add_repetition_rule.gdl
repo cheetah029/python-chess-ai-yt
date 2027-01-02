@@ -169,8 +169,7 @@
     (holds ?s (queen_form ?f ?r ?form)))
 
 ; The piece has somewhere to go, a freeze left aside (asked only of pieces a
-; queen can manipulate). A bishop always counts as having a square: whether
-; every square is unsafe is not asked.
+; queen can manipulate).
 (<= (may_land_in ?s ?c ?tf ?tr)
     (opponent ?c ?e) (id_file ?tf) (id_rank ?tr)
     (not (occupied_in ?s ?tf ?tr)))
@@ -179,7 +178,11 @@
     (holds ?s (cell ?tf ?tr ?e ?p))
     (opponent ?c ?e)
     (not (holds ?s (invulnerable ?tf ?tr))))
-(<= (has_turn_in ?s ?f ?r) (moves_as_in ?s ?f ?r ?c bishop))
+(<= (has_turn_in ?s ?f ?r)
+    (moves_as_in ?s ?f ?r ?c bishop)
+    (id_file ?tf) (id_rank ?tr)
+    (not (occupied_in ?s ?tf ?tr))
+    (not (unsafe_in ?s ?c ?f ?r ?tf ?tr)))
 (<= (has_turn_in ?s ?f ?r)
     (moves_as_in ?s ?f ?r ?c pawn)
     (pawn_forward ?c ?r ?tr)
@@ -202,6 +205,46 @@
     (moves_as_in ?s ?f ?r ?c knight)
     (knight_step ?f ?r ?tf ?tr)
     (may_land_in ?s ?c ?tf ?tr))
+
+; A square is unsafe for the bishop of ?c at (?bf, ?br), by the rule of step 5
+; (#669): an enemy piece that is no bishop could go or capture there once the
+; bishop has left, which opens lines through its own square.
+(<= (unsafe_in ?s ?c ?bf ?br ?tf ?tr)
+    (holds ?s (cell ?bf ?br ?c ?p))
+    (opponent ?c ?e)
+    (reaches_in ?s ?af ?ar ?e ?tf ?tr))
+(<= (unsafe_in ?s ?c ?bf ?br ?tf ?tr)
+    (holds ?s (cell ?bf ?br ?c ?p))
+    (opponent ?c ?e)
+    (moves_as_in ?s ?af ?tr ?e pawn)
+    (file_adj ?af ?tf))
+(<= (unsafe_in ?s ?c ?bf ?br ?tf ?tr)
+    (holds ?s (cell ?bf ?br ?c ?p))
+    (opponent ?c ?e)
+    (moves_as_in ?s ?af ?ar ?e knight)
+    (knight_step ?af ?ar ?lf ?lr)
+    (knight_jumped_square ?af ?ar ?lf ?lr ?tf ?tr)
+    (free_without_in ?s ?lf ?lr ?bf ?br))
+(<= (unsafe_in ?s ?c ?bf ?br ?tf ?tr)
+    (holds ?s (cell ?bf ?br ?c ?p))
+    (opponent ?c ?e)
+    (moves_as_in ?s ?af ?ar ?e rook)
+    (rook_step ?af ?ar ?mf ?mr ?dir1)
+    (free_without_in ?s ?mf ?mr ?bf ?br)
+    (perpendicular ?dir1 ?dir2)
+    (ray_without_in ?s ?mf ?mr ?tf ?tr ?dir2 ?bf ?br))
+(<= (free_without_in ?s ?bf ?br ?bf ?br) (holds ?s (cell ?bf ?br ?c ?p)))
+(<= (free_without_in ?s ?f ?r ?bf ?br)
+    (holds ?s (cell ?bf ?br ?c ?p))
+    (id_file ?f) (id_rank ?r)
+    (not (occupied_in ?s ?f ?r)))
+(<= (ray_without_in ?s ?ff ?fr ?tf ?tr ?dir ?bf ?br)
+    (holds ?s (cell ?bf ?br ?c ?p))
+    (rook_step ?ff ?fr ?tf ?tr ?dir))
+(<= (ray_without_in ?s ?ff ?fr ?tf ?tr ?dir ?bf ?br)
+    (rook_step ?ff ?fr ?mf ?mr ?dir)
+    (free_without_in ?s ?mf ?mr ?bf ?br)
+    (ray_without_in ?s ?mf ?mr ?tf ?tr ?dir ?bf ?br))
 
 ; Some piece could capture it by moving onto it.
 (<= (taken_by_a_move_in ?s ?f ?r)
@@ -239,22 +282,24 @@
     (orth_ray_in ?s ?mf ?mr ?f ?r ?dir2))
 
 ; A piece the player to move may use this turn: their own, not frozen, or
-; one their base-form queen may manipulate (an enemy piece she sees that
-; is no king and no base-form queen and has somewhere to go; Restriction 2
-; is left aside here). `has_turn_in` names no king and no base form.
+; one their base-form queen sees and may manipulate (an enemy piece that is
+; no king and no base-form queen; Restriction 2 is left aside here). She can
+; manipulate it if it also has somewhere to go.
 (<= (may_act_in ?s ?f ?r)
     (holds ?s (cell ?f ?r ?c ?p))
     (holds ?s (control ?c))
     (not (holds ?s (manipulation_freeze ?f ?r))))
-(<= (may_act_in ?s ?f ?r) (manipulable_in ?s ?f ?r))
-(<= (manipulable_in ?s ?f ?r)
+(<= (may_act_in ?s ?f ?r) (seen_by_queen_in ?s ?f ?r))
+(<= (manipulable_in ?s ?f ?r) (seen_by_queen_in ?s ?f ?r) (has_turn_in ?s ?f ?r))
+(<= (seen_by_queen_in ?s ?f ?r)
     (holds ?s (cell ?f ?r ?c ?p))
+    (distinct ?p king)
+    (not (holds ?s (queen_form ?f ?r base)))
     (opponent ?c ?e)
     (holds ?s (control ?e))
     (holds ?s (cell ?qf ?qr ?e queen))
     (holds ?s (queen_form ?qf ?qr base))
-    (sees_in ?s ?qf ?qr ?f ?r)
-    (has_turn_in ?s ?f ?r))
+    (sees_in ?s ?qf ?qr ?f ?r))
 
 ; The boulder's waiting time and the square it may not return to last over
 ; several turns, so they always count (#667): also while the boulder waits,
