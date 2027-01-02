@@ -239,7 +239,7 @@ def finer(nodes,groups,steps=STEPS):
             out=set()
             for t in body(n):
                 for c,no in lit(t):
-                    if no or c in('distinct','role','does') or c[5:] in turn or (c not in dyn and not c.startswith('true:')): continue
+                    if no or c in('distinct','role','does') or c[5:] in turn: continue
                     out.add(c)
                     if deep and len(defs.get(c,()))==1: out|=positive(defs[c][0])
             return out
@@ -253,8 +253,9 @@ def finer(nodes,groups,steps=STEPS):
             else: part.append([set(a),[n]])
         rest=[]
         for n in L:
-            neg={('~',c) for c,no in ground(n) if no}; hit=[q for q in part if q[0]&positive(n)] or [q for q in part if q[0]&neg]
-            (hit[0][1] if len(hit)==1 else rest).append(n)
+            neg={('~',c) for c,no in ground(n) if no}; mine=positive(n)            # the ending that shares most of what it asks
+            share=[(len(q[0]&mine),len(q[0]&neg)) for q in part]; best=max(share,default=(0,0))
+            (part[share.index(best)][1] if best!=(0,0) and share.count(best)==1 else rest).append(n)
         def truth(n):
             """{name: denied} of what a goal rule asks of the whole position; a denied name also denies what it rests on."""
             out={}
